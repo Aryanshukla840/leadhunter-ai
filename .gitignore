@@ -31,3 +31,6 @@ frontend/.env
 *.xlsx
 *.csv
 !backend/app/data/*.json
+
+# Local reference clone
+dioramas/
