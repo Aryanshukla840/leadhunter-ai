@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+backend/data/
+backend/.env
+.env
+.env.local
+
+# Node
+node_modules/
+.next/
+out/
+build/
+dist/
+.turbo/
+*.tsbuildinfo
+frontend/.env.local
+frontend/.env
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Exports
+*.xlsx
+*.csv
+!backend/app/data/*.json

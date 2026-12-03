@@ -1,0 +1,304 @@
+from __future__ import annotations
+
+import uuid
+from datetime import datetime, timezone
+
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from .database import Base
+
+
+def new_id() -> str:
+    return str(uuid.uuid4())
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class TimestampMixin:
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False
+    )
+
+
+class User(Base, TimestampMixin):
+    __tablename__ = "users"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    email: Mapped[str] = mapped_column(String(320), unique=True, index=True, nullable=False)
+    password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    full_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    auth_provider: Mapped[str] = mapped_column(String(24), default="local", nullable=False)
+
+    settings: Mapped["UserSettings | None"] = relationship(
+        back_populates="user", uselist=False, cascade="all, delete-orphan"
+    )
+
+
+class Business(Base, TimestampMixin):
+    __tablename__ = "businesses"
+    __table_args__ = (
+        UniqueConstraint("provider", "provider_place_id", name="uq_business_provider_place"),
+        Index("ix_businesses_country_city", "country_code", "city"),
+        Index("ix_businesses_dedupe", "dedupe_key"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    provider: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    provider_place_id: Mapped[str] = mapped_column(String(160), nullable=False)
+    dedupe_key: Mapped[str | None] = mapped_column(String(320), nullable=True)
+    name: Mapped[str] = mapped_column(String(300), nullable=False, index=True)
+    category: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    category_key: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    country_code: Mapped[str | None] = mapped_column(String(2), nullable=True)
+    country: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    state: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    city: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    address: Mapped[str | None] = mapped_column(String(600), nullable=True)
+    phone: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    phone_e164: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    website: Mapped[str | None] = mapped_column(String(800), nullable=True)
+    website_source: Mapped[str | None] = mapped_column(String(48), nullable=True)
+    google_maps_url: Mapped[str | None] = mapped_column(String(900), nullable=True)
+    rating: Mapped[float | None] = mapped_column(Float, nullable=True)
+    review_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    opening_hours: Mapped[str | None] = mapped_column(String(600), nullable=True)
+    business_status: Mapped[str | None] = mapped_column(String(24), nullable=True)
+    lat: Mapped[float | None] = mapped_column(Float, nullable=True)
+    lng: Mapped[float | None] = mapped_column(Float, nullable=True)
+    source_attribution: Mapped[str | None] = mapped_column(String(400), nullable=True)
+    raw_tags: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class Search(Base, TimestampMixin):
+    __tablename__ = "searches"
+    __table_args__ = (Index("ix_searches_user_created", "user_id", "created_at"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    mode: Mapped[str] = mapped_column(String(24), nullable=False)  # country | city | multi_city
+    provider: Mapped[str] = mapped_column(String(32), default="overpass", nullable=False)
+    country_code: Mapped[str | None] = mapped_column(String(2), nullable=True)
+    country: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    state: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    city: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    cities_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    category: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    keyword: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    filters_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    verify_websites: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    status: Mapped[str] = mapped_column(String(24), default="queued", nullable=False)
+    progress: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    total_locations: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    completed_locations: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    total_found: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    new_found: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    duplicate_found: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    no_website_found: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    locations: Mapped[list["SearchLocation"]] = relationship(
+        back_populates="search", cascade="all, delete-orphan"
+    )
+
+
+class SearchLocation(Base):
+    __tablename__ = "search_locations"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    search_id: Mapped[str] = mapped_column(
+        ForeignKey("searches.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    name: Mapped[str] = mapped_column(String(240), nullable=False)
+    country_code: Mapped[str | None] = mapped_column(String(2), nullable=True)
+    state: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    lat: Mapped[float | None] = mapped_column(Float, nullable=True)
+    lng: Mapped[float | None] = mapped_column(Float, nullable=True)
+    radius_km: Mapped[float | None] = mapped_column(Float, nullable=True)
+    status: Mapped[str] = mapped_column(String(24), default="pending", nullable=False)
+    found_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    new_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    search: Mapped["Search"] = relationship(back_populates="locations")
+
+
+class SearchResult(Base):
+    __tablename__ = "search_results"
+    __table_args__ = (UniqueConstraint("search_id", "business_id", name="uq_search_result"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    search_id: Mapped[str] = mapped_column(
+        ForeignKey("searches.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    business_id: Mapped[str] = mapped_column(
+        ForeignKey("businesses.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class Lead(Base, TimestampMixin):
+    __tablename__ = "leads"
+    __table_args__ = (
+        UniqueConstraint("user_id", "business_id", name="uq_lead_user_business"),
+        Index("ix_leads_user_status", "user_id", "status"),
+        Index("ix_leads_user_website", "user_id", "website_status"),
+        Index("ix_leads_user_score", "user_id", "lead_score"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    business_id: Mapped[str] = mapped_column(
+        ForeignKey("businesses.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    status: Mapped[str] = mapped_column(String(24), default="new", nullable=False)
+    saved: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)
+    website_status: Mapped[str] = mapped_column(String(32), default="UNKNOWN", nullable=False)
+    website_confidence: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    website_note: Mapped[str | None] = mapped_column(String(600), nullable=True)
+    lead_score: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    lead_category: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    score_reasons: Mapped[str | None] = mapped_column(Text, nullable=True)
+    score_breakdown: Mapped[str | None] = mapped_column(Text, nullable=True)
+    last_contacted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    converted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    business: Mapped["Business"] = relationship(lazy="joined")
+
+
+class SavedSearch(Base):
+    __tablename__ = "saved_searches"
+    __table_args__ = (Index("ix_saved_searches_user", "user_id"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    name: Mapped[str] = mapped_column(String(160), nullable=False)
+    params_json: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class OutreachHistory(Base):
+    __tablename__ = "outreach_history"
+    __table_args__ = (Index("ix_outreach_user_lead", "user_id", "lead_id"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    lead_id: Mapped[str] = mapped_column(ForeignKey("leads.id", ondelete="CASCADE"), nullable=False, index=True)
+    channel: Mapped[str] = mapped_column(String(24), nullable=False)  # whatsapp | call | email | sms
+    template: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    status: Mapped[str] = mapped_column(String(24), default="sent_manual", nullable=False)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    contacted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class Followup(Base):
+    __tablename__ = "followups"
+    __table_args__ = (Index("ix_followups_user_due", "user_id", "due_at"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    lead_id: Mapped[str] = mapped_column(ForeignKey("leads.id", ondelete="CASCADE"), nullable=False, index=True)
+    due_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    status: Mapped[str] = mapped_column(String(24), default="pending", nullable=False)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class LeadNote(Base):
+    __tablename__ = "lead_notes"
+    __table_args__ = (Index("ix_notes_user_lead", "user_id", "lead_id"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    lead_id: Mapped[str] = mapped_column(ForeignKey("leads.id", ondelete="CASCADE"), nullable=False)
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class WebsiteVerification(Base):
+    __tablename__ = "website_verifications"
+    __table_args__ = (Index("ix_verifications_business", "business_id", "checked_at"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    business_id: Mapped[str] = mapped_column(
+        ForeignKey("businesses.id", ondelete="CASCADE"), nullable=False
+    )
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    url: Mapped[str | None] = mapped_column(String(800), nullable=True)
+    source: Mapped[str] = mapped_column(String(48), nullable=False)
+    status_code: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    result: Mapped[str] = mapped_column(String(32), nullable=False)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    confidence: Mapped[str] = mapped_column(String(16), nullable=False)
+    checked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class AiGeneration(Base):
+    __tablename__ = "ai_generations"
+    __table_args__ = (Index("ix_ai_gen_user_lead", "user_id", "lead_id"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    lead_id: Mapped[str | None] = mapped_column(
+        ForeignKey("leads.id", ondelete="SET NULL"), nullable=True
+    )
+    module: Mapped[str] = mapped_column(String(40), nullable=False)
+    model: Mapped[str] = mapped_column(String(80), nullable=False)
+    prompt_hash: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    input_summary: Mapped[str | None] = mapped_column(Text, nullable=True)
+    output_json: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class AiUsageLog(Base):
+    __tablename__ = "ai_usage_logs"
+    __table_args__ = (Index("ix_ai_usage_user_created", "user_id", "created_at"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    module: Mapped[str] = mapped_column(String(40), nullable=False)
+    model: Mapped[str] = mapped_column(String(80), nullable=False)
+    prompt_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    completion_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    total_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    success: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class UserSettings(Base, TimestampMixin):
+    __tablename__ = "user_settings"
+
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    openai_model: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    default_country_code: Mapped[str | None] = mapped_column(String(2), nullable=True)
+    default_language: Mapped[str] = mapped_column(String(12), default="en", nullable=False)
+    outreach_tone: Mapped[str] = mapped_column(String(24), default="professional", nullable=False)
+    results_per_page: Mapped[int] = mapped_column(Integer, default=25, nullable=False)
+    google_places_enabled: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    google_places_acknowledged: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    verify_by_default: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+
+    user: Mapped["User"] = relationship(back_populates="settings")
