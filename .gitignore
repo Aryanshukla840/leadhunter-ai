@@ -34,3 +34,6 @@ frontend/.env
 
 # Local reference clone
 dioramas/
+
+# Landing QA screenshots
+frontend/artifacts/
