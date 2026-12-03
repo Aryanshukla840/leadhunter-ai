@@ -69,7 +69,7 @@ def _resolve_city_rows(payload: SearchCreate) -> list[dict[str, Any]]:
     if payload.mode == "city":
         if not payload.city:
             raise ProviderError("Choose a city for a city search.")
-        found = geo.find_city(payload.city, payload.country_code, None)
+        found = geo.find_city(payload.city, payload.country_code, payload.state)
         if found and found.get("lat") is not None:
             rows.append(found)
         else:

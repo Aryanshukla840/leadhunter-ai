@@ -4,6 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.services.geo import find_city
 
 CSV = """name,category,category_key,country_code,country,state,city,address,phone,website,rating,reviews,lat,lng
 Bright Smile Dental,dental_clinics,dental_clinics,US,United States,California,San Diego,123 Main St,+1 619 555 0100,,4.6,86,32.7157,-117.1611
@@ -38,6 +39,8 @@ def test_auth_and_geo(client):
     assert any(s["code"] == "CA" for s in states)
     cities = client.get("/api/geo/cities", params={"country_code": "US", "state_code": "CA"}).json()
     assert any(c["name"] == "San Diego" for c in cities)
+    springfield = find_city("Springfield", "US", "MA")
+    assert springfield and springfield["state"] == "Massachusetts"
 
 
 def test_import_crm_ai_export(client):
