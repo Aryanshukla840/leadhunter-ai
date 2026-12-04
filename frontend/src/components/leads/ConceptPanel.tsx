@@ -25,10 +25,11 @@ import type {
   OpportunityData,
   ScoreData,
 } from "@/lib/types";
-import { cn, scoreTone, truncate } from "@/lib/utils";
+import { cn, scoreTone } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { CopyButton } from "@/components/ui/CopyButton";
+import { SectionLabel } from "@/components/instrument/Telemetry";
 
 export function ConceptPanel({
   lead,
@@ -76,20 +77,27 @@ export function ConceptPanel({
           subtitle="Evidence-based signals, optionally analyzed by OpenAI. The heuristic engine always works."
           action={
             <span className="chip !text-[9px]">
-              <Target className="h-2.5 w-2.5 text-[#b9aeff]" /> 0–100
+              <Target className="h-2.5 w-2.5 text-cyan-signal" /> 0–100
             </span>
           }
         />
         <div className="p-5 pt-4">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <SectionLabel>Score</SectionLabel>
+            <Button variant="primary" size="sm" onClick={() => void run("score")} loading={busy === "score"}>
+              {busy !== "score" ? <Sparkles className="h-3.5 w-3.5" /> : null}
+              Re-score lead
+            </Button>
+          </div>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3">
-              <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03]">
-                <span className={cn("text-2xl font-bold tabular-nums tracking-tight", scoreToneMeta.text)}>
+              <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-[rgba(148,180,220,0.12)] bg-[rgba(160,200,255,0.02)]">
+                <span className={cn("font-display text-2xl font-semibold tabular-nums tracking-tight", scoreToneMeta.text)}>
                   {lead.lead_score ?? "—"}
                 </span>
               </div>
               <div>
-                <p className="text-[13px] font-semibold text-white">
+                <p className="font-display text-[13px] font-semibold text-white">
                   {lead.lead_category || "Unscored"}
                 </p>
                 <p className="text-[10.5px] text-slate-500">
@@ -99,17 +107,12 @@ export function ConceptPanel({
                 </p>
               </div>
             </div>
-            <div className="flex-1" />
-            <Button variant="primary" onClick={() => void run("score")} loading={busy === "score"}>
-              {busy !== "score" ? <Sparkles className="h-3.5 w-3.5" /> : null}
-              Re-score lead
-            </Button>
           </div>
 
           {lead.score_reasons && lead.score_reasons.length > 0 ? (
             <ul className="mt-4 grid gap-1.5 sm:grid-cols-2">
               {lead.score_reasons.map((reason, i) => (
-                <li key={i} className="flex items-start gap-2 rounded-lg border border-white/6 bg-white/[0.02] px-2.5 py-2 text-[10.5px] leading-relaxed text-slate-400">
+                <li key={i} className="flex items-start gap-2 rounded-lg border border-[rgba(148,180,220,0.08)] bg-[rgba(160,200,255,0.02)] px-2.5 py-2 text-[10.5px] leading-relaxed text-slate-400">
                   <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0 text-lime-300/80" />
                   {reason}
                 </li>
@@ -118,8 +121,8 @@ export function ConceptPanel({
           ) : null}
 
           {score ? (
-            <div className="mt-4 rounded-xl border border-[#7c66ff]/20 bg-[#7c66ff]/[0.05] p-3.5">
-              <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-[#b9aeff]">
+            <div className="mt-4 rounded-xl border border-[rgba(76,141,255,0.22)] bg-[rgba(76,141,255,0.05)] p-3.5">
+              <p className="mb-1 font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-cyan-signal">
                 {score.fallback ? "Heuristic analysis" : `AI analysis${score.cached ? " · cached" : ""}`}
               </p>
               {score.warning ? (
@@ -145,15 +148,16 @@ export function ConceptPanel({
           kicker="Website strategy"
           title="Opportunity analysis"
           subtitle="A practical website concept grounded in this business's real data."
-          action={
+        />
+        <div className="p-5 pt-4">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <SectionLabel>Opportunity</SectionLabel>
             <Button variant="secondary" size="sm" onClick={() => void run("opportunity")} loading={busy === "opportunity"}>
               {busy !== "opportunity" ? <Compass className="h-3.5 w-3.5" /> : null} Analyze
             </Button>
-          }
-        />
-        <div className="p-5 pt-4">
+          </div>
           {!opportunity ? (
-            <div className="rounded-xl border border-dashed border-white/12 px-4 py-8 text-center">
+            <div className="rounded-xl border border-dashed border-[rgba(160,200,255,0.22)] px-4 py-8 text-center">
               <Lightbulb className="mx-auto mb-2 h-5 w-5 text-slate-600" />
               <p className="text-[11.5px] font-medium text-slate-300">No analysis generated yet</p>
               <p className="mx-auto mt-1 max-w-sm text-[10px] leading-relaxed text-slate-500">
@@ -180,9 +184,9 @@ export function ConceptPanel({
               <TagSection title="Conversion improvements" icon={Target} items={opportunity.data.conversion_improvements} />
               <TagSection title="Domain ideas" icon={Wand2} items={opportunity.data.domain_ideas} mono />
 
-              <div className="rounded-xl border border-white/8 bg-black/20 p-3.5">
+              <div className="rounded-xl border border-[rgba(148,180,220,0.10)] bg-[rgba(4,6,10,0.45)] p-3.5">
                 <div className="mb-1.5 flex items-center justify-between">
-                  <p className="text-[9.5px] font-bold uppercase tracking-wider text-slate-500">Sales pitch</p>
+                  <SectionLabel>Sales pitch</SectionLabel>
                   <CopyButton text={opportunity.data.sales_pitch} />
                 </div>
                 <p className="text-[11.5px] leading-relaxed text-slate-300">{opportunity.data.sales_pitch}</p>
@@ -197,15 +201,16 @@ export function ConceptPanel({
           kicker="Concept generator"
           title="Independent website concept"
           subtitle="A clearly-labeled outreach concept — never presented as the business's official site."
-          action={
+        />
+        <div className="p-5 pt-4">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <SectionLabel>Demo</SectionLabel>
             <Button variant="secondary" size="sm" onClick={() => void run("demo")} loading={busy === "demo"}>
               {busy !== "demo" ? <Palette className="h-3.5 w-3.5" /> : null} Generate
             </Button>
-          }
-        />
-        <div className="p-5 pt-4">
+          </div>
           {!demo ? (
-            <div className="rounded-xl border border-dashed border-white/12 px-4 py-8 text-center">
+            <div className="rounded-xl border border-dashed border-[rgba(160,200,255,0.22)] px-4 py-8 text-center">
               <Palette className="mx-auto mb-2 h-5 w-5 text-slate-600" />
               <p className="text-[11.5px] font-medium text-slate-300">No concept generated yet</p>
               <p className="mx-auto mt-1 max-w-sm text-[10px] leading-relaxed text-slate-500">
@@ -222,7 +227,7 @@ export function ConceptPanel({
               ) : null}
 
               {/* Mini preview */}
-              <div className="overflow-hidden rounded-xl border border-white/10">
+              <div className="overflow-hidden rounded-xl border border-[rgba(148,180,220,0.12)]">
                 <div
                   className="px-5 py-7"
                   style={{
@@ -232,7 +237,7 @@ export function ConceptPanel({
                   <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-white/50">
                     {demo.data.concept_name}
                   </p>
-                  <h3 className="mt-1.5 text-2xl font-semibold tracking-tight text-white">
+                  <h3 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-white">
                     {demo.data.hero_headline}
                   </h3>
                   <p className="mt-1 max-w-md text-[11.5px] leading-relaxed text-white/70">
@@ -250,7 +255,7 @@ export function ConceptPanel({
                     ))}
                   </div>
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/8 bg-[#0b1019] px-4 py-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[rgba(148,180,220,0.10)] bg-[rgba(4,6,10,0.55)] px-4 py-2.5">
                   <div className="flex items-center gap-1.5">
                     {demo.data.colors.map((color) => (
                       <span
@@ -260,7 +265,7 @@ export function ConceptPanel({
                         title={color}
                       />
                     ))}
-                    <span className="ml-1 text-[9px] text-slate-500">{demo.data.design_style}</span>
+                    <span className="ml-1 font-mono text-[9px] text-slate-500">{demo.data.design_style}</span>
                   </div>
                   <CopyButton text={JSON.stringify(demo.data, null, 2)} label="Copy concept JSON" />
                 </div>
@@ -282,8 +287,8 @@ export function ConceptPanel({
 
 function InfoBlock({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-white/8 bg-white/[0.02] p-3.5">
-      <p className="mb-1 text-[9.5px] font-bold uppercase tracking-wider text-slate-500">{label}</p>
+    <div className="rounded-xl border border-[rgba(148,180,220,0.10)] bg-[rgba(160,200,255,0.02)] p-3.5">
+      <SectionLabel>{label}</SectionLabel>
       <p className="whitespace-pre-wrap text-[11.5px] leading-relaxed text-slate-300">{value}</p>
     </div>
   );
@@ -303,15 +308,16 @@ function TagSection({
   if (!items?.length) return null;
   return (
     <div>
-      <p className="mb-1.5 flex items-center gap-1.5 text-[9.5px] font-bold uppercase tracking-wider text-slate-500">
-        <Icon className="h-3 w-3" /> {title}
-      </p>
+      <div className="mb-1.5 flex items-center gap-1.5">
+        <Icon className="h-3 w-3 text-slate-600" />
+        <SectionLabel>{title}</SectionLabel>
+      </div>
       <div className="flex flex-wrap gap-1.5">
         {items.map((item, i) => (
           <span
             key={`${item}-${i}`}
             className={cn(
-              "rounded-lg border border-white/8 bg-white/[0.025] px-2.5 py-1.5 text-[10.5px] text-slate-300",
+              "rounded-lg border border-[rgba(148,180,220,0.10)] bg-[rgba(160,200,255,0.02)] px-2.5 py-1.5 text-[10.5px] text-slate-300",
               mono && "font-mono text-[10px]",
             )}
           >
@@ -327,11 +333,11 @@ function NumberedSection({ title, items }: { title: string; items: string[] }) {
   if (!items?.length) return null;
   return (
     <div>
-      <p className="mb-1.5 text-[9.5px] font-bold uppercase tracking-wider text-slate-500">{title}</p>
+      <div className="mb-1.5"><SectionLabel>{title}</SectionLabel></div>
       <div className="grid gap-1.5 sm:grid-cols-2">
         {items.map((item, i) => (
-          <div key={`${item}-${i}`} className="flex items-center gap-2 rounded-lg border border-white/6 bg-white/[0.02] px-2.5 py-1.5">
-            <span className="font-mono text-[9px] text-[#8b7bff]">{String(i + 1).padStart(2, "0")}</span>
+          <div key={`${item}-${i}`} className="flex items-center gap-2 rounded-lg border border-[rgba(148,180,220,0.08)] bg-[rgba(160,200,255,0.02)] px-2.5 py-1.5">
+            <span className="font-mono text-[9px] text-violet-signal">{String(i + 1).padStart(2, "0")}</span>
             <span className="text-[10.5px] text-slate-300">{item}</span>
           </div>
         ))}

@@ -17,10 +17,9 @@ import {
 import { api } from "@/lib/api";
 import { useToast } from "@/lib/toast";
 import type { AIEnvelope, Lead, Outreach, OutreachData } from "@/lib/types";
-import { cn, formatDateTime, whatsappLink } from "@/lib/utils";
+import { cn, formatDateTime, STATUS_META, whatsappLink } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
-import { CopyButton } from "@/components/ui/CopyButton";
 import { EmptyState } from "@/components/ui/EmptyState";
 
 const CHANNELS = [
@@ -155,7 +154,7 @@ export function OutreachPanel({
           action={
             result ? (
               <span className="chip !text-[9px]">
-                <Sparkles className="h-2.5 w-2.5 text-[#b9aeff]" />
+                <Sparkles className="h-2.5 w-2.5 text-cyan-signal" />
                 {result.fallback ? "Template" : "AI generated"}
               </span>
             ) : null
@@ -197,7 +196,7 @@ export function OutreachPanel({
             </div>
           </div>
 
-          <Button variant="primary" onClick={() => void generate()} loading={generating}>
+          <Button variant="primary" className="w-full sm:w-auto" onClick={() => void generate()} loading={generating}>
             {!generating ? <Sparkles className="h-3.5 w-3.5" /> : null}
             {generating ? "Generating…" : "Generate outreach"}
           </Button>
@@ -210,8 +209,8 @@ export function OutreachPanel({
           ) : null}
 
           {messages ? (
-            <div className="rounded-xl border border-white/8 bg-black/20">
-              <div className="flex gap-1 border-b border-white/8 p-1.5">
+            <div className="rounded-xl border border-[rgba(148,180,220,0.10)] bg-[rgba(4,6,10,0.45)]">
+              <div className="flex gap-1 border-b border-[rgba(148,180,220,0.10)] p-1.5">
                 {(
                   [
                     { key: "whatsapp", label: "WhatsApp" },
@@ -223,10 +222,10 @@ export function OutreachPanel({
                     key={tab.key}
                     onClick={() => setActiveMessage(tab.key)}
                     className={cn(
-                      "rounded-md px-2.5 py-1 text-[10.5px] font-semibold transition",
+                      "rounded-md px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.07em] transition",
                       activeMessage === tab.key
-                        ? "bg-white/10 text-white"
-                        : "text-slate-400 hover:text-slate-200",
+                        ? "bg-[rgba(76,141,255,0.16)] text-white ring-1 ring-inset ring-[rgba(76,141,255,0.30)]"
+                        : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-200",
                     )}
                   >
                     {tab.label}
@@ -235,17 +234,17 @@ export function OutreachPanel({
                 <div className="flex-1" />
                 <button
                   onClick={() => void copyMessage(messages[activeMessage])}
-                  className="flex items-center gap-1 rounded-md px-2 py-1 text-[10px] text-slate-400 hover:bg-white/5 hover:text-white"
+                  className="flex items-center gap-1 rounded-md px-2 py-1 font-mono text-[9.5px] uppercase tracking-[0.06em] text-slate-400 hover:bg-white/[0.05] hover:text-white"
                 >
                   {copied ? <Check className="h-3 w-3 text-lime-300" /> : <Copy className="h-3 w-3" />}
                   {copied ? "Copied" : "Copy"}
                 </button>
               </div>
-              <pre className="scroll-thin max-h-[260px] overflow-y-auto whitespace-pre-wrap px-3.5 py-3 font-sans text-[11.5px] leading-relaxed text-slate-300">
+              <pre className="scroll-thin max-h-[260px] overflow-y-auto whitespace-pre-wrap px-3.5 py-3 font-mono text-[11px] leading-relaxed text-slate-300">
                 {messages[activeMessage]}
               </pre>
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/8 px-3 py-2">
-                <p className="text-[9.5px] text-slate-600">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[rgba(148,180,220,0.10)] px-3 py-2">
+                <p className="font-mono text-[9.5px] tabular-nums text-slate-600">
                   {messages[activeMessage].length} characters · review before sending
                 </p>
                 <div className="flex gap-1.5">
@@ -269,7 +268,7 @@ export function OutreachPanel({
                 </div>
               </div>
               {result?.data.notes ? (
-                <p className="border-t border-white/8 px-3.5 py-2 text-[9.5px] leading-relaxed text-slate-500">
+                <p className="border-t border-[rgba(148,180,220,0.10)] px-3.5 py-2 font-mono text-[9.5px] leading-relaxed text-slate-500">
                   {result.data.notes}
                 </p>
               ) : null}
@@ -293,8 +292,8 @@ export function OutreachPanel({
                     className={cn(
                       "flex flex-col items-center gap-1 rounded-lg border px-1 py-2 text-[9.5px] font-semibold transition",
                       channel === c.key
-                        ? "border-[#7c66ff]/50 bg-[#7c66ff]/15 text-white"
-                        : "border-white/10 bg-white/[0.02] text-slate-500 hover:text-slate-200",
+                        ? "border-[rgba(76,141,255,0.50)] bg-[rgba(76,141,255,0.15)] text-white"
+                        : "border-[rgba(148,180,220,0.12)] bg-[rgba(160,200,255,0.02)] text-slate-500 hover:text-slate-200",
                     )}
                   >
                     <c.icon className="h-3.5 w-3.5" /> {c.label}
@@ -349,46 +348,56 @@ export function OutreachPanel({
             description="Generate a draft above, send it manually, then log the outcome here."
           />
         ) : (
-          <div className="divide-y divide-white/5">
-            {items.map((item) => (
-              <div key={item.id} className="flex items-start gap-3 px-4 py-3">
-                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-slate-400">
-                  {item.channel === "email" ? (
-                    <Mail className="h-3.5 w-3.5" />
-                  ) : item.channel === "call" ? (
-                    <PhoneCall className="h-3.5 w-3.5" />
-                  ) : item.channel === "sms" ? (
-                    <MessageSquare className="h-3.5 w-3.5" />
-                  ) : (
-                    <MessageCircle className="h-3.5 w-3.5" />
-                  )}
+          <div className="divide-y divide-[rgba(148,180,220,0.07)] border-t border-[rgba(148,180,220,0.10)]">
+            {items.map((item) => {
+              const meta = STATUS_META[item.status] ?? {
+                label: item.status.replace(/_/g, " "),
+                tone: "bg-slate-500/10 text-slate-300 ring-slate-500/20",
+              };
+              return (
+                <div key={item.id} className="group flex items-start gap-3 px-4 py-3">
+                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[rgba(148,180,220,0.10)] bg-[rgba(160,200,255,0.02)] text-slate-400">
+                    {item.channel === "email" ? (
+                      <Mail className="h-3.5 w-3.5" />
+                    ) : item.channel === "call" ? (
+                      <PhoneCall className="h-3.5 w-3.5" />
+                    ) : item.channel === "sms" ? (
+                      <MessageSquare className="h-3.5 w-3.5" />
+                    ) : (
+                      <MessageCircle className="h-3.5 w-3.5" />
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-slate-200">
+                        {item.channel.toUpperCase()}
+                      </p>
+                      <span className={cn("rounded-full px-1.5 py-0.5 text-[8.5px] font-bold uppercase ring-1 ring-inset", meta.tone)}>
+                        {meta.label}
+                      </span>
+                      <span className="font-mono text-[9.5px] tabular-nums text-slate-500">
+                        {formatDateTime(item.contacted_at)}
+                      </span>
+                    </div>
+                    {item.message ? (
+                      <p className="mt-1 whitespace-pre-wrap text-[10.5px] leading-relaxed text-slate-400">
+                        {item.message}
+                      </p>
+                    ) : null}
+                    {item.notes ? (
+                      <p className="mt-1 text-[9.5px] text-slate-500">Note: {item.notes}</p>
+                    ) : null}
+                  </div>
+                  <button
+                    onClick={() => void removeOutreach(item.id)}
+                    className="rounded p-1 text-slate-600 opacity-0 transition hover:bg-rose-400/10 hover:text-rose-300 group-hover:opacity-100 focus-visible:opacity-100"
+                    aria-label="Delete outreach record"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                  </button>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <p className="flex flex-wrap items-center gap-2 text-[11.5px] font-semibold text-slate-200">
-                    {item.channel.toUpperCase()}
-                    <span className="chip !px-1.5 !py-0 !text-[8.5px]">{item.status.replace(/_/g, " ")}</span>
-                    <span className="font-normal text-[9.5px] text-slate-500">
-                      {formatDateTime(item.contacted_at)}
-                    </span>
-                  </p>
-                  {item.message ? (
-                    <p className="mt-1 whitespace-pre-wrap text-[10.5px] leading-relaxed text-slate-400">
-                      {item.message}
-                    </p>
-                  ) : null}
-                  {item.notes ? (
-                    <p className="mt-1 text-[9.5px] text-slate-500">Note: {item.notes}</p>
-                  ) : null}
-                </div>
-                <button
-                  onClick={() => void removeOutreach(item.id)}
-                  className="rounded p-1 text-slate-600 transition hover:bg-white/5 hover:text-rose-300"
-                  aria-label="Delete outreach record"
-                >
-                  <Trash2 className="h-3 w-3" />
-                </button>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </Card>
