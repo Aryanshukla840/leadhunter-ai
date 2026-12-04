@@ -44,6 +44,8 @@ import { SearchSelect } from "@/components/ui/SearchSelect";
 import { Toggle } from "@/components/ui/Toggle";
 import { CategoryPicker } from "@/components/discover/CategoryPicker";
 import { Modal } from "@/components/ui/Modal";
+import { PageHeader } from "@/components/instrument/PageHeader";
+import { SectionLabel } from "@/components/instrument/Telemetry";
 
 type Mode = "city" | "multi_city" | "country";
 type Provider = "overpass" | "google_places";
@@ -347,41 +349,42 @@ export default function DiscoverPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <p className="label-kicker mb-1.5">Discovery</p>
-          <h1 className="text-[26px] font-semibold tracking-[-0.035em] text-white">
-            Find businesses in any market.
-          </h1>
-          <p className="mt-1 text-[12.5px] text-slate-400">
-            OpenStreetMap is free and global. Google Places is optional and billed by Google.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              setSaveName(
-                `${categoryLabel} · ${form.mode === "country" ? countryName : form.city || "multi-city"}`,
-              );
-              setSaveOpen(true);
-            }}
-          >
-            <Bookmark className="h-3.5 w-3.5" /> Save search
-          </Button>
-          <Button variant="primary" size="sm" onClick={() => void submit()} loading={busy}>
-            Run discovery <ArrowRight className="h-3.5 w-3.5" />
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        kicker="Discovery"
+        title="Discover leads"
+        description="OpenStreetMap is free and global. Google Places is optional and billed by Google."
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setSaveName(
+                  `${categoryLabel} · ${form.mode === "country" ? countryName : form.city || "multi-city"}`,
+                );
+                setSaveOpen(true);
+              }}
+            >
+              <Bookmark className="h-3.5 w-3.5" /> Save search
+            </Button>
+            <Button variant="primary" size="sm" onClick={() => void submit()} loading={busy}>
+              Run discovery <ArrowRight className="h-3.5 w-3.5" />
+            </Button>
+          </>
+        }
+      />
 
       <div className="grid gap-4 xl:grid-cols-[1fr_330px]">
         <div className="space-y-4">
           {/* Source + mode */}
-          <Card>
-            <CardHeader kicker="Step 1" title="Data source & search mode" />
-            <div className="space-y-4 p-5 pt-4">
+          <Card className="overflow-hidden">
+            <div className="border-b border-[rgba(148,180,220,0.08)] px-5 pb-3 pt-5">
+              <SectionLabel>01 · Source</SectionLabel>
+              <h3 className="mt-1 font-display text-[13.5px] font-semibold tracking-[-0.01em] text-white">
+                Data source &amp; search mode
+              </h3>
+            </div>
+            <div className="space-y-4 p-5">
               <div className="grid gap-2 sm:grid-cols-2">
                 <ProviderTile
                   active={form.provider === "overpass"}
@@ -419,10 +422,10 @@ export default function DiscoverPage() {
                       type="button"
                       onClick={() => set("mode", mode.key)}
                       className={cn(
-                        "flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-[11px] font-semibold transition",
+                        "flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.04em] transition",
                         form.mode === mode.key
-                          ? "border-[#7c66ff]/50 bg-[#7c66ff]/15 text-white"
-                          : "border-white/10 bg-white/[0.02] text-slate-400 hover:bg-white/[0.05]",
+                          ? "border-[rgba(76,141,255,0.45)] bg-[rgba(76,141,255,0.10)] text-white"
+                          : "border-[rgba(148,180,220,0.12)] bg-[rgba(160,200,255,0.02)] text-slate-400 hover:bg-white/[0.05]",
                       )}
                     >
                       <mode.icon className="h-3.5 w-3.5" /> {mode.label}
@@ -440,9 +443,14 @@ export default function DiscoverPage() {
           </Card>
 
           {/* Location */}
-          <Card>
-            <CardHeader kicker="Step 2" title="Location" />
-            <div className="space-y-3 p-5 pt-4">
+          <Card className="overflow-hidden">
+            <div className="border-b border-[rgba(148,180,220,0.08)] px-5 pb-3 pt-5">
+              <SectionLabel>02 · Location</SectionLabel>
+              <h3 className="mt-1 font-display text-[13.5px] font-semibold tracking-[-0.01em] text-white">
+                Where to search
+              </h3>
+            </div>
+            <div className="space-y-3 p-5">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="field-label">Country</label>
@@ -515,7 +523,7 @@ export default function DiscoverPage() {
                     ) : (
                       form.cities.map((city, i) => (
                         <span key={`${city.name}-${i}`} className="chip">
-                          <MapPin className="h-2.5 w-2.5 text-[#a99bff]" />
+                          <MapPin className="h-2.5 w-2.5 text-cyan-signal" />
                           {city.name}
                           {city.state ? <span className="text-slate-500">· {city.state}</span> : null}
                           <button
@@ -539,7 +547,7 @@ export default function DiscoverPage() {
               ) : null}
 
               {form.mode !== "country" ? (
-                <div className="rounded-xl border border-white/8 bg-white/[0.02] p-3">
+                <div className="rounded-xl border border-[rgba(148,180,220,0.10)] bg-[rgba(160,200,255,0.02)] p-3">
                   <label className="field-label">Resolve any place by name</label>
                   <div className="flex gap-2">
                     <input
@@ -582,7 +590,7 @@ export default function DiscoverPage() {
                       step={1}
                       value={form.radius_km}
                       onChange={(e) => set("radius_km", Number(e.target.value))}
-                      className="h-1.5 flex-1 cursor-pointer accent-[#7c66ff]"
+                      className="h-1.5 flex-1 cursor-pointer accent-[#4c8dff]"
                     />
                     <span className="w-14 text-right text-[11px] font-semibold tabular-nums text-slate-300">
                       {form.radius_km} km
@@ -625,13 +633,14 @@ export default function DiscoverPage() {
           </Card>
 
           {/* Category */}
-          <Card>
-            <CardHeader
-              kicker="Step 3"
-              title="Category or keyword"
-              subtitle={form.category ? categoryLabel : "Business-name search"}
-            />
-            <div className="p-5 pt-4">
+          <Card className="overflow-hidden">
+            <div className="border-b border-[rgba(148,180,220,0.08)] px-5 pb-3 pt-5">
+              <SectionLabel>03 · Category</SectionLabel>
+              <h3 className="mt-1 font-display text-[13.5px] font-semibold tracking-[-0.01em] text-white">
+                {form.category ? categoryLabel : "Business-name search"}
+              </h3>
+            </div>
+            <div className="p-5">
               <CategoryPicker
                 categories={categories ?? []}
                 category={form.category}
@@ -644,9 +653,14 @@ export default function DiscoverPage() {
           </Card>
 
           {/* Filters */}
-          <Card>
-            <CardHeader kicker="Step 4" title="Qualification filters" />
-            <div className="grid gap-4 p-5 pt-4 sm:grid-cols-2">
+          <Card className="overflow-hidden">
+            <div className="border-b border-[rgba(148,180,220,0.08)] px-5 pb-3 pt-5">
+              <SectionLabel>04 · Qualification</SectionLabel>
+              <h3 className="mt-1 font-display text-[13.5px] font-semibold tracking-[-0.01em] text-white">
+                Qualification filters
+              </h3>
+            </div>
+            <div className="grid gap-4 p-5 sm:grid-cols-2">
               <div>
                 <label className="field-label">Website status</label>
                 <select
@@ -729,8 +743,8 @@ export default function DiscoverPage() {
                   </div>
                 </div>
               ) : (
-                <div className="flex items-start gap-2 rounded-lg border border-white/8 bg-white/[0.02] p-3 sm:col-span-2">
-                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-300/80" />
+                <div className="flex items-start gap-2 rounded-lg border border-[rgba(56,225,255,0.16)] bg-[rgba(56,225,255,0.04)] p-3 sm:col-span-2">
+                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-signal/80" />
                   <p className="text-[10.5px] leading-relaxed text-slate-500">
                     OpenStreetMap does not provide ratings or review counts, so those filters are not
                     available. Switch to Google Places if you need them.
@@ -765,13 +779,13 @@ export default function DiscoverPage() {
           </Card>
 
           {error ? (
-            <div className="flex items-start gap-2 rounded-xl border border-rose-400/25 bg-rose-400/[0.07] px-4 py-3 text-[11.5px] text-rose-300">
+            <div className="flex items-start gap-2 rounded-xl border border-rose-400/25 bg-rose-400/[0.07] px-4 py-3 font-mono text-[10.5px] leading-relaxed text-rose-300">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               {error}
             </div>
           ) : null}
 
-          <div className="panel flex flex-col items-start justify-between gap-3 p-4 sm:flex-row sm:items-center">
+          <div className="panel sticky bottom-4 z-20 flex flex-col items-start justify-between gap-3 bg-[rgba(10,15,24,0.86)] p-4 backdrop-blur-xl sm:flex-row sm:items-center">
             <div className="text-[11px] text-slate-400">
               <p className="font-semibold text-slate-200">
                 {categoryLabel} ·{" "}
@@ -796,9 +810,9 @@ export default function DiscoverPage() {
         {/* Right rail */}
         <div className="space-y-4">
           <Card className="overflow-hidden">
-            <div className="border-b border-white/8 bg-gradient-to-br from-[#7c66ff]/12 to-transparent px-5 py-4">
+            <div className="border-b border-[rgba(148,180,220,0.08)] bg-gradient-to-br from-[rgba(76,141,255,0.10)] to-transparent px-5 py-4">
               <p className="label-kicker mb-1">Search summary</p>
-              <h3 className="text-[14px] font-semibold text-white">{categoryLabel}</h3>
+              <h3 className="font-display text-[13.5px] font-semibold text-white">{categoryLabel}</h3>
               <p className="mt-0.5 text-[10.5px] text-slate-400">
                 {form.mode === "country"
                   ? `${countryName || "Choose a country"} · top ${form.limit_cities} cities`
@@ -807,7 +821,7 @@ export default function DiscoverPage() {
                     : form.city || "Choose a city"}
               </p>
             </div>
-            <dl className="divide-y divide-white/5 text-[11px]">
+            <dl className="divide-y divide-[rgba(148,180,220,0.07)] font-mono text-[10.5px]">
               <SummaryRow label="Source" value={form.provider === "overpass" ? "OpenStreetMap" : "Google Places"} />
               <SummaryRow
                 label="Country"
@@ -856,7 +870,7 @@ export default function DiscoverPage() {
                 ) : null
               }
             />
-            <div className="mt-2 divide-y divide-white/5">
+            <div className="mt-2 divide-y divide-[rgba(148,180,220,0.07)]">
               {!savedSearches || savedSearches.length === 0 ? (
                 <p className="px-4 pb-4 pt-2 text-[10.5px] leading-relaxed text-slate-500">
                   Save a configuration to rerun it later. Saved searches store your filters, not
@@ -869,10 +883,10 @@ export default function DiscoverPage() {
                       onClick={() => loadSaved(saved)}
                       className="min-w-0 flex-1 text-left"
                     >
-                      <p className="truncate text-[11.5px] font-medium text-slate-200 group-hover:text-white">
+                      <p className="truncate text-[11.5px] font-medium text-slate-200 transition group-hover:text-white">
                         {saved.name}
                       </p>
-                      <p className="text-[9.5px] text-slate-500">
+                      <p className="font-mono text-[9px] uppercase tracking-[0.05em] text-slate-500">
                         {String((saved.params as Record<string, unknown>).mode || "search")} ·{" "}
                         {String(
                           (saved.params as Record<string, unknown>).city ||
@@ -883,7 +897,7 @@ export default function DiscoverPage() {
                     </button>
                     <button
                       onClick={() => void deleteSaved(saved.id)}
-                      className="rounded p-1 text-slate-600 opacity-0 transition hover:bg-white/5 hover:text-rose-300 group-hover:opacity-100"
+                      className="rounded p-1 text-slate-600 opacity-0 transition hover:bg-rose-400/10 hover:text-rose-300 group-hover:opacity-100 focus-visible:opacity-100"
                       aria-label="Delete saved search"
                     >
                       <Trash2 className="h-3 w-3" />
@@ -896,8 +910,8 @@ export default function DiscoverPage() {
 
           <Card className="p-4">
             <div className="mb-2 flex items-center gap-2">
-              <Info className="h-3.5 w-3.5 text-cyan-300" />
-              <h3 className="text-[11.5px] font-semibold text-white">Before you run</h3>
+              <Info className="h-3.5 w-3.5 text-cyan-signal" />
+              <h3 className="font-display text-[11.5px] font-semibold text-white">Before you run</h3>
             </div>
             <ul className="space-y-1.5 text-[10.5px] leading-relaxed text-slate-500">
               <li>• Shared Overpass endpoints can be busy; the job retries and reports failures.</li>
@@ -932,7 +946,7 @@ export default function DiscoverPage() {
           maxLength={160}
           autoFocus
         />
-        <div className="mt-3 rounded-lg border border-white/8 bg-white/[0.02] p-3 text-[10.5px] leading-relaxed text-slate-500">
+        <div className="mt-3 rounded-lg border border-[rgba(148,180,220,0.10)] bg-[rgba(160,200,255,0.02)] p-3 font-mono text-[10px] leading-relaxed text-slate-500">
           Saved: {categoryLabel} ·{" "}
           {form.mode === "country"
             ? `${countryName} (top ${form.limit_cities})`
@@ -971,12 +985,10 @@ function ProviderTile({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        "relative rounded-xl border p-3.5 text-left transition",
+        "group relative rounded-xl border p-3.5 text-left transition duration-200",
         active
-          ? accent === "lime"
-            ? "border-lime-400/35 bg-lime-400/[0.06]"
-            : "border-amber-400/35 bg-amber-400/[0.06]"
-          : "border-white/10 bg-white/[0.02] hover:border-white/20",
+          ? "border-[rgba(76,141,255,0.45)] bg-[rgba(76,141,255,0.10)] shadow-[0_0_0_1px_rgba(76,141,255,0.12),0_18px_40px_-24px_rgba(76,141,255,0.55)]"
+          : "border-[rgba(148,180,220,0.12)] bg-[rgba(160,200,255,0.02)] hover:border-[rgba(148,180,220,0.24)] hover:bg-white/[0.04]",
         disabled && "cursor-not-allowed opacity-55",
       )}
     >
@@ -984,28 +996,21 @@ function ProviderTile({
         <div className="flex items-center gap-2">
           <div
             className={cn(
-              "flex h-8 w-8 items-center justify-center rounded-lg border",
+              "flex h-8 w-8 items-center justify-center rounded-lg border transition",
               active
-                ? accent === "lime"
-                  ? "border-lime-400/30 bg-lime-400/10 text-lime-300"
-                  : "border-amber-400/30 bg-amber-400/10 text-amber-300"
-                : "border-white/10 bg-white/[0.03] text-slate-400",
+                ? "border-[rgba(56,225,255,0.35)] bg-[rgba(56,225,255,0.10)] text-cyan-signal"
+                : "border-[rgba(148,180,220,0.12)] bg-[rgba(160,200,255,0.03)] text-slate-400",
             )}
           >
             <Icon className="h-4 w-4" />
           </div>
           <div>
-            <p className="text-[12.5px] font-semibold text-white">{title}</p>
-            <p className="text-[9.5px] text-slate-500">{subtitle}</p>
+            <p className="font-display text-[12.5px] font-semibold text-white">{title}</p>
+            <p className="font-mono text-[9px] uppercase tracking-[0.06em] text-slate-500">{subtitle}</p>
           </div>
         </div>
         {active ? (
-          <span
-            className={cn(
-              "flex h-4 w-4 items-center justify-center rounded-full",
-              accent === "lime" ? "bg-lime-400 text-black" : "bg-amber-400 text-black",
-            )}
-          >
+          <span className="flex h-4 w-4 items-center justify-center rounded-full bg-cyan-signal text-[#04060a]">
             <Check className="h-2.5 w-2.5" />
           </span>
         ) : null}
@@ -1013,12 +1018,12 @@ function ProviderTile({
       <ul className="mt-2.5 space-y-1">
         {points.map((p) => (
           <li key={p} className="flex items-center gap-1.5 text-[10px] text-slate-500">
-            <span className="h-1 w-1 rounded-full bg-slate-600" /> {p}
+            <span className={cn("h-1 w-1 rounded-full", active ? "bg-cyan-signal/70" : "bg-slate-600")} /> {p}
           </li>
         ))}
       </ul>
       {disabled ? (
-        <p className="mt-2 text-[9.5px] font-medium text-amber-300/80">
+        <p className={cn("mt-2 font-mono text-[9px] uppercase tracking-[0.05em]", accent === "amber" ? "text-amber-300/80" : "text-slate-500")}>
           Add GOOGLE_PLACES_API_KEY in Settings
         </p>
       ) : null}
@@ -1029,8 +1034,8 @@ function ProviderTile({
 function SummaryRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-3 px-4 py-2">
-      <dt className="text-slate-500">{label}</dt>
-      <dd className="truncate text-right font-medium text-slate-200">{value}</dd>
+      <dt className="uppercase tracking-[0.06em] text-slate-500">{label}</dt>
+      <dd className="truncate text-right tabular-nums text-slate-200">{value}</dd>
     </div>
   );
 }

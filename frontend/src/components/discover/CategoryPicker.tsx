@@ -34,17 +34,17 @@ export function CategoryPicker({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter categories…"
-            className="field h-9 pl-7 text-[11px]"
+            className="field h-9 pl-7 font-mono text-[10.5px]"
           />
         </div>
         <button
           type="button"
           onClick={() => onChange({ category: null, keyword })}
           className={cn(
-            "flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[10.5px] font-semibold transition",
+            "flex h-8 items-center gap-1.5 rounded-lg border px-2.5 font-mono text-[9.5px] font-medium uppercase tracking-[0.05em] transition",
             !category
-              ? "border-[#7c66ff]/50 bg-[#7c66ff]/15 text-[#c3baff]"
-              : "border-white/10 bg-white/[0.02] text-slate-400 hover:text-white",
+              ? "border-[rgba(56,225,255,0.40)] bg-[rgba(56,225,255,0.07)] text-cyan-signal"
+              : "border-[rgba(148,180,220,0.12)] bg-[rgba(160,200,255,0.02)] text-slate-400 hover:border-[rgba(148,180,220,0.24)] hover:text-white",
           )}
           title="Search by business-name keyword instead of a category"
         >
@@ -62,14 +62,23 @@ export function CategoryPicker({
               type="button"
               onClick={() => onChange({ category: item.key, keyword })}
               className={cn(
-                "flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left transition",
+                "group flex items-center gap-2 rounded-lg border px-2 py-2 text-left transition duration-200",
                 active
-                  ? "border-[#7c66ff]/50 bg-[#7c66ff]/15 text-white"
-                  : "border-white/8 bg-white/[0.02] text-slate-400 hover:border-white/16 hover:bg-white/[0.045] hover:text-slate-200",
+                  ? "border-[rgba(56,225,255,0.38)] bg-[rgba(56,225,255,0.07)] text-white shadow-[inset_2px_0_0_#38e1ff]"
+                  : "border-[rgba(148,180,220,0.10)] bg-[rgba(160,200,255,0.02)] text-slate-400 hover:border-[rgba(148,180,220,0.22)] hover:bg-white/[0.045] hover:text-slate-200",
               )}
             >
-              <Icon className={cn("h-3.5 w-3.5 shrink-0", active ? "text-[#c3baff]" : "text-slate-500")} />
-              <span className="truncate text-[11px] font-medium">{item.label}</span>
+              <span
+                className={cn(
+                  "flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition",
+                  active
+                    ? "border-[rgba(56,225,255,0.30)] bg-[rgba(56,225,255,0.10)] text-cyan-signal"
+                    : "border-[rgba(148,180,220,0.10)] bg-[rgba(160,200,255,0.03)] text-slate-500 group-hover:text-slate-300",
+                )}
+              >
+                <Icon className="h-3 w-3" />
+              </span>
+              <span className="truncate text-[10.5px] font-medium">{item.label}</span>
             </button>
           );
         })}
@@ -94,7 +103,7 @@ export function CategoryPicker({
           }
           maxLength={120}
         />
-        <p className="mt-1 text-[10px] text-slate-600">
+        <p className="mt-1 font-mono text-[9px] leading-relaxed tracking-[0.01em] text-slate-600">
           {category
             ? "Matches business names that contain this word within the selected category."
             : "Without a category, this searches business names containing your keyword."}
