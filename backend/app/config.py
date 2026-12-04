@@ -34,11 +34,13 @@ class Settings(BaseSettings):
 
     overpass_endpoints: str = (
         "https://overpass-api.de/api/interpreter,"
-        "https://overpass.kumi.systems/api/interpreter"
+        "https://overpass.kumi.systems/api/interpreter,"
+        "https://overpass.private.coffee/api/interpreter,"
+        "https://overpass.osm.ch/api/interpreter"
     )
     overpass_timeout: int = 45
     overpass_read_timeout: float = 35.0
-    overpass_max_attempts: int = 3
+    overpass_max_attempts: int = 4
     max_results_per_location: int = 250
     country_city_limit: int = 8
     default_radius_km: float = 10.0

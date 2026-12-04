@@ -216,7 +216,11 @@ class OverpassProvider(Provider):
                 log.warning("Overpass endpoint %s failed (attempt %s): %s", endpoint, attempt + 1, exc)
                 # A capacity 502 usually clears after a short retry; a timeout means
                 # the endpoint is unhealthy, so move to the next one promptly.
-                await asyncio.sleep(1.5 if "HTTP 5" in str(exc) else 0.5)
+                # Public Overpass instances are shared infrastructure. Use a
+                # short exponential backoff so capacity responses get another
+                # chance without hammering the next endpoint.
+                delay = min(8.0, 1.5 * (2**attempt)) if "HTTP 5" in str(exc) else 0.75
+                await asyncio.sleep(delay)
         if data is None:
             raise ProviderError(
                 "OpenStreetMap Overpass is temporarily unavailable or rate limited. "
