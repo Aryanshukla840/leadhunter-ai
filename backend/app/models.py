@@ -12,11 +12,17 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    Uuid,
     UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .database import Base
+
+
+# Keep UUID values as strings in the application while binding them as native
+# PostgreSQL UUIDs (the Supabase schema uses uuid for every entity ID).
+UUIDString = Uuid(as_uuid=False)
 
 
 def new_id() -> str:
@@ -37,7 +43,7 @@ class TimestampMixin:
 class User(Base, TimestampMixin):
     __tablename__ = "users"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    id: Mapped[str] = mapped_column(UUIDString, primary_key=True, default=new_id)
     email: Mapped[str] = mapped_column(String(320), unique=True, index=True, nullable=False)
     password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
     full_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
@@ -56,7 +62,7 @@ class Business(Base, TimestampMixin):
         Index("ix_businesses_dedupe", "dedupe_key"),
     )
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    id: Mapped[str] = mapped_column(UUIDString, primary_key=True, default=new_id)
     provider: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
     provider_place_id: Mapped[str] = mapped_column(String(160), nullable=False)
     dedupe_key: Mapped[str | None] = mapped_column(String(320), nullable=True)
@@ -87,7 +93,7 @@ class Search(Base, TimestampMixin):
     __tablename__ = "searches"
     __table_args__ = (Index("ix_searches_user_created", "user_id", "created_at"),)
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    id: Mapped[str] = mapped_column(UUIDString, primary_key=True, default=new_id)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     mode: Mapped[str] = mapped_column(String(24), nullable=False)  # country | city | multi_city
     provider: Mapped[str] = mapped_column(String(32), default="overpass", nullable=False)
@@ -120,7 +126,7 @@ class Search(Base, TimestampMixin):
 class SearchLocation(Base):
     __tablename__ = "search_locations"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    id: Mapped[str] = mapped_column(UUIDString, primary_key=True, default=new_id)
     search_id: Mapped[str] = mapped_column(
         ForeignKey("searches.id", ondelete="CASCADE"), nullable=False, index=True
     )
@@ -144,7 +150,7 @@ class SearchResult(Base):
     __tablename__ = "search_results"
     __table_args__ = (UniqueConstraint("search_id", "business_id", name="uq_search_result"),)
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    id: Mapped[str] = mapped_column(UUIDString, primary_key=True, default=new_id)
     search_id: Mapped[str] = mapped_column(
         ForeignKey("searches.id", ondelete="CASCADE"), nullable=False, index=True
     )
@@ -163,7 +169,7 @@ class Lead(Base, TimestampMixin):
         Index("ix_leads_user_score", "user_id", "lead_score"),
     )
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    id: Mapped[str] = mapped_column(UUIDString, primary_key=True, default=new_id)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     business_id: Mapped[str] = mapped_column(
         ForeignKey("businesses.id", ondelete="CASCADE"), nullable=False, index=True
@@ -187,7 +193,7 @@ class SavedSearch(Base):
     __tablename__ = "saved_searches"
     __table_args__ = (Index("ix_saved_searches_user", "user_id"),)
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    id: Mapped[str] = mapped_column(UUIDString, primary_key=True, default=new_id)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     name: Mapped[str] = mapped_column(String(160), nullable=False)
     params_json: Mapped[str] = mapped_column(Text, nullable=False)
@@ -198,7 +204,7 @@ class OutreachHistory(Base):
     __tablename__ = "outreach_history"
     __table_args__ = (Index("ix_outreach_user_lead", "user_id", "lead_id"),)
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    id: Mapped[str] = mapped_column(UUIDString, primary_key=True, default=new_id)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     lead_id: Mapped[str] = mapped_column(ForeignKey("leads.id", ondelete="CASCADE"), nullable=False, index=True)
     channel: Mapped[str] = mapped_column(String(24), nullable=False)  # whatsapp | call | email | sms
@@ -214,7 +220,7 @@ class Followup(Base):
     __tablename__ = "followups"
     __table_args__ = (Index("ix_followups_user_due", "user_id", "due_at"),)
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    id: Mapped[str] = mapped_column(UUIDString, primary_key=True, default=new_id)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     lead_id: Mapped[str] = mapped_column(ForeignKey("leads.id", ondelete="CASCADE"), nullable=False, index=True)
     due_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
@@ -228,7 +234,7 @@ class LeadNote(Base):
     __tablename__ = "lead_notes"
     __table_args__ = (Index("ix_notes_user_lead", "user_id", "lead_id"),)
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    id: Mapped[str] = mapped_column(UUIDString, primary_key=True, default=new_id)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     lead_id: Mapped[str] = mapped_column(ForeignKey("leads.id", ondelete="CASCADE"), nullable=False)
     body: Mapped[str] = mapped_column(Text, nullable=False)
@@ -239,7 +245,7 @@ class WebsiteVerification(Base):
     __tablename__ = "website_verifications"
     __table_args__ = (Index("ix_verifications_business", "business_id", "checked_at"),)
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    id: Mapped[str] = mapped_column(UUIDString, primary_key=True, default=new_id)
     business_id: Mapped[str] = mapped_column(
         ForeignKey("businesses.id", ondelete="CASCADE"), nullable=False
     )
@@ -257,7 +263,7 @@ class AiGeneration(Base):
     __tablename__ = "ai_generations"
     __table_args__ = (Index("ix_ai_gen_user_lead", "user_id", "lead_id"),)
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    id: Mapped[str] = mapped_column(UUIDString, primary_key=True, default=new_id)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     lead_id: Mapped[str | None] = mapped_column(
         ForeignKey("leads.id", ondelete="SET NULL"), nullable=True
@@ -274,7 +280,7 @@ class AiUsageLog(Base):
     __tablename__ = "ai_usage_logs"
     __table_args__ = (Index("ix_ai_usage_user_created", "user_id", "created_at"),)
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    id: Mapped[str] = mapped_column(UUIDString, primary_key=True, default=new_id)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     module: Mapped[str] = mapped_column(String(40), nullable=False)
     model: Mapped[str] = mapped_column(String(80), nullable=False)
@@ -310,7 +316,7 @@ class AgentReachJob(Base, TimestampMixin):
 
     __tablename__ = "agent_reach_jobs"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    id: Mapped[str] = mapped_column(UUIDString, primary_key=True, default=new_id)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     engine: Mapped[str] = mapped_column(String(32), default="agent_reach", nullable=False)
     status: Mapped[str] = mapped_column(String(24), default="queued", nullable=False)
@@ -341,7 +347,7 @@ class AgentReachLead(Base, TimestampMixin):
 
     __tablename__ = "agent_reach_leads"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    id: Mapped[str] = mapped_column(UUIDString, primary_key=True, default=new_id)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     job_id: Mapped[str] = mapped_column(ForeignKey("agent_reach_jobs.id", ondelete="CASCADE"), nullable=False, index=True)
     business_key: Mapped[str | None] = mapped_column(String(320), nullable=True, index=True)
@@ -371,8 +377,8 @@ class AgentReachLead(Base, TimestampMixin):
     crm_transfer_status: Mapped[str] = mapped_column(String(32), default="pending", nullable=False)
     transfer_recorded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     transfer_error: Mapped[str | None] = mapped_column(String(600), nullable=True)
-    crm_lead_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
-    crm_business_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    crm_lead_id: Mapped[str | None] = mapped_column(UUIDString, nullable=True)
+    crm_business_id: Mapped[str | None] = mapped_column(UUIDString, nullable=True)
     provider_metadata: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     @property
@@ -385,7 +391,7 @@ class AgentReachSource(Base):
 
     __tablename__ = "agent_reach_sources"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    id: Mapped[str] = mapped_column(UUIDString, primary_key=True, default=new_id)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     lead_id: Mapped[str | None] = mapped_column(
         ForeignKey("agent_reach_leads.id", ondelete="CASCADE"), nullable=True, index=True
@@ -406,7 +412,7 @@ class AgentReachResearchHistory(Base):
 
     __tablename__ = "agent_reach_research_history"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    id: Mapped[str] = mapped_column(UUIDString, primary_key=True, default=new_id)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     lead_id: Mapped[str | None] = mapped_column(
         ForeignKey("agent_reach_leads.id", ondelete="CASCADE"), nullable=True, index=True
@@ -429,7 +435,7 @@ class AgentReachJobLog(Base):
 
     __tablename__ = "agent_reach_job_logs"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    id: Mapped[str] = mapped_column(UUIDString, primary_key=True, default=new_id)
     job_id: Mapped[str] = mapped_column(ForeignKey("agent_reach_jobs.id", ondelete="CASCADE"), nullable=False, index=True)
     level: Mapped[str] = mapped_column(String(16), default="info", nullable=False)
     message: Mapped[str] = mapped_column(Text, nullable=False)
