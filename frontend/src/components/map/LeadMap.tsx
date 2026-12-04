@@ -92,14 +92,14 @@ export default function LeadMap({
       const b = lead.business;
       const tone = scoreTone(lead.lead_score);
       const site = WEBSITE_META[lead.website_status] ?? WEBSITE_META.UNKNOWN;
-      const color = site.dot === "bg-amber-400" ? "#fbbf24" : site.dot === "bg-lime-400" ? "#b6f24a" : site.dot === "bg-cyan-400" ? "#35e0f0" : site.dot === "bg-rose-400" ? "#fb7185" : "#7c8aa5";
+      const color = site.dot === "bg-amber-400" ? "#e9a94f" : site.dot === "bg-slate-400" ? "#8fa1b8" : site.dot === "bg-cyan-400" ? "#38e1ff" : site.dot === "bg-rose-400" ? "#ff6b81" : "#6e8098";
 
       const icon = L.divIcon({
         className: "",
-        iconSize: [14, 14],
-        iconAnchor: [7, 7],
-        popupAnchor: [0, -8],
-        html: `<span style="display:block;width:12px;height:12px;border-radius:999px;background:${color};box-shadow:0 0 0 2px rgba(5,7,13,0.9), 0 0 12px ${color}88;"></span>`,
+        iconSize: [12, 12],
+        iconAnchor: [6, 6],
+        popupAnchor: [0, -7],
+        html: `<span style="display:block;width:12px;height:12px;border-radius:999px;background:${color};box-shadow:0 0 0 2px rgba(4,6,10,0.92), 0 0 12px ${color}88;"></span>`,
       });
 
       const marker = L.marker([b.lat as number, b.lng as number], { icon, title: b.name });
@@ -111,9 +111,9 @@ export default function LeadMap({
         : "";
       marker.bindPopup(
         `<div style="min-width:190px">
-          <div style="font-weight:700;font-size:13px;color:#fff;line-height:1.25">${escapeHtml(b.name)}</div>
-          <div style="color:#8b93a7;margin-top:2px">${escapeHtml(b.category || "Business")}</div>
-          <div style="color:#5d6579;margin-top:1px">${escapeHtml([b.city, b.country].filter(Boolean).join(", ") || "Location unknown")}</div>
+          <div style="font-weight:700;font-size:13px;color:#eef4fb;line-height:1.25">${escapeHtml(b.name)}</div>
+          <div style="color:#8fa1b8;margin-top:2px">${escapeHtml(b.category || "Business")}</div>
+          <div style="color:#5b6b80;margin-top:1px">${escapeHtml([b.city, b.country].filter(Boolean).join(", ") || "Location unknown")}</div>
           <div style="margin-top:6px;display:flex;align-items:center;gap:6px">
             <span style="background:${tone.hex}22;color:${tone.hex};border-radius:999px;padding:1px 7px;font-size:10px;font-weight:700">Score ${lead.lead_score ?? "—"}</span>
             <span style="color:${color};font-size:10px">${escapeHtml(site.short)}</span>
@@ -145,9 +145,9 @@ export default function LeadMap({
   const mapped = leads.filter((l) => l.business.lat !== null && l.business.lng !== null).length;
 
   return (
-    <div className={`relative overflow-hidden rounded-xl border border-white/8 ${className}`}>
+    <div className={`relative overflow-hidden rounded-xl border border-[rgba(148,180,220,0.12)] ${className}`}>
       <div ref={containerRef} className="h-full w-full" />
-      <div className="pointer-events-none absolute left-3 top-3 z-[500] rounded-lg border border-white/10 bg-[#070a12]/85 px-2.5 py-1.5 text-[9.5px] text-slate-400 backdrop-blur">
+      <div className="pointer-events-none absolute left-3 top-3 z-[500] rounded-lg border border-[rgba(148,180,220,0.14)] bg-[rgba(4,6,10,0.78)] px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.05em] text-slate-400 backdrop-blur">
         {mapped} mapped {mapped === 1 ? "business" : "businesses"} · OpenStreetMap
       </div>
     </div>
