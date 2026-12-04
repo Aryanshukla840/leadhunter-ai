@@ -22,6 +22,8 @@ import { WebsiteBadge } from "@/components/ui/Badges";
 import { ScoreRing } from "@/components/ui/ScoreRing";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { PageHeader } from "@/components/instrument/PageHeader";
+import { SectionLabel } from "@/components/instrument/Telemetry";
 import {
   DiscoveryAreaChart,
   HorizontalBars,
@@ -42,31 +44,26 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <p className="label-kicker mb-1.5">Overview</p>
-          <h1 className="text-[26px] font-semibold tracking-[-0.035em] text-white">
-            {firstName ? `Welcome back, ${firstName}.` : "Your acquisition overview."}
-          </h1>
-          <p className="mt-1 text-[12.5px] text-slate-400">
-            Real pipeline metrics from your workspace — no sample data.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Link href="/leads" className="btn btn-secondary btn-sm">
-            <Users className="h-3.5 w-3.5" /> All leads
-          </Link>
-          <Link href="/discover" className="btn btn-primary btn-sm">
-            <Radar className="h-3.5 w-3.5" /> Discover leads
-          </Link>
-        </div>
-      </div>
+      <PageHeader
+        kicker="Workspace"
+        title={firstName ? `Welcome back, ${firstName}.` : "Your acquisition overview."}
+        description="Real pipeline metrics from your workspace — no sample data."
+        actions={
+          <>
+            <Link href="/leads" className="btn btn-secondary btn-sm">
+              <Users className="h-3.5 w-3.5" /> All leads
+            </Link>
+            <Link href="/discover" className="btn btn-primary btn-sm">
+              <Radar className="h-3.5 w-3.5" /> Discover leads
+            </Link>
+          </>
+        }
+      />
 
       {empty ? <Onboarding /> : null}
 
-      {/* KPI grid */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
+      {/* KPI rail */}
+      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-6">
         <StatCard
           label="Total businesses"
           value={summary?.total_businesses}
@@ -96,7 +93,7 @@ export default function DashboardPage() {
           label="Saved"
           value={summary?.saved}
           icon={Star}
-          tone="text-[#c3baff]"
+          tone="text-azure"
           loading={loadingSummary}
           href="/leads?saved=true"
         />
@@ -123,12 +120,12 @@ export default function DashboardPage() {
       <div className="grid gap-3 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <CardHeader
-            kicker="Last 14 days"
+            kicker="Telemetry"
             title="Lead discovery"
             subtitle="New business records added to your workspace"
             action={
               <span className="chip">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#8b7bff]" /> Daily
+                <span className="h-1.5 w-1.5 rounded-full bg-azure" /> Daily
               </span>
             }
           />
@@ -142,7 +139,7 @@ export default function DashboardPage() {
         </Card>
 
         <Card>
-          <CardHeader kicker="Opportunity mix" title="Website status" />
+          <CardHeader kicker="Composition" title="Website status" />
           <div className="p-4">
             {loadingCharts ? (
               <Skeleton className="h-[200px] w-full" />
@@ -171,7 +168,7 @@ export default function DashboardPage() {
             {loadingCharts ? (
               <Skeleton className="h-[170px] w-full" />
             ) : (
-              <TopBars data={charts?.by_city ?? []} color="#35e0f0" />
+              <TopBars data={charts?.by_city ?? []} color="#38e1ff" />
             )}
           </div>
         </Card>
@@ -219,19 +216,19 @@ export default function DashboardPage() {
                 }
               />
             ) : (
-              <div className="divide-y divide-white/5">
+              <div className="divide-y divide-[rgba(148,180,220,0.07)]">
                 {recent.map((lead) => (
                   <Link
                     key={lead.id}
                     href={`/leads/${lead.id}`}
-                    className="flex items-center gap-3 px-4 py-2.5 transition hover:bg-white/[0.03]"
+                    className="flex items-center gap-3 px-4 py-2.5 transition hover:bg-[rgba(76,141,255,0.05)]"
                   >
                     <ScoreRing score={lead.lead_score} size={34} stroke={3.5} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[12.5px] font-medium text-slate-100">
                         {lead.business.name}
                       </p>
-                      <p className="truncate text-[10px] text-slate-500">
+                      <p className="truncate font-mono text-[10px] text-slate-500">
                         {[lead.business.category, lead.business.city, lead.business.country_code]
                           .filter(Boolean)
                           .join(" · ")}
@@ -240,7 +237,7 @@ export default function DashboardPage() {
                     <div className="hidden sm:block">
                       <WebsiteBadge status={lead.website_status} short />
                     </div>
-                    <span className="hidden text-[10px] text-slate-500 md:block">
+                    <span className="hidden font-mono text-[10px] tabular-nums text-slate-500 md:block">
                       {formatDateTime(lead.created_at)}
                     </span>
                     <ArrowUpRight className="h-3.5 w-3.5 text-slate-600" />
@@ -307,22 +304,20 @@ function StatCard({
   hint?: string;
 }) {
   const inner = (
-    <div className="panel group relative overflow-hidden p-4 transition hover:border-white/15">
-      <div className="mb-3 flex items-center justify-between">
-        <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-500">
-          {label}
-        </span>
+    <div className="group relative overflow-hidden rounded-xl border border-[rgba(148,180,220,0.10)] bg-[rgba(10,15,24,0.7)] px-3.5 py-3 transition hover:border-[rgba(160,200,255,0.22)] hover:bg-[rgba(13,20,31,0.8)]">
+      <div className="mb-2.5 flex items-center justify-between gap-2">
+        <SectionLabel>{label}</SectionLabel>
         <Icon className={`h-3.5 w-3.5 ${tone} opacity-80`} />
       </div>
       {loading ? (
-        <Skeleton className="h-7 w-16" />
+        <Skeleton className="h-6 w-16" />
       ) : (
-        <p className={`stat-value ${tone}`}>
+        <p className={`font-display text-[22px] font-semibold tabular-nums leading-none tracking-[-0.03em] ${tone}`}>
           {value === null || value === undefined ? "—" : formatNumber(value)}
-          <span className="text-base">{suffix}</span>
+          <span className="ml-0.5 text-[11px] font-medium text-slate-500">{suffix}</span>
         </p>
       )}
-      {hint ? <p className="mt-1 text-[9.5px] text-slate-600">{hint}</p> : null}
+      {hint ? <p className="mt-1.5 text-[10.5px] text-slate-500">{hint}</p> : null}
     </div>
   );
   return href ? <Link href={href}>{inner}</Link> : inner;
@@ -354,16 +349,16 @@ function QuickAction({
   return (
     <Link
       href={href}
-      className="panel group flex items-center gap-4 p-4 transition hover:border-[#7c66ff]/30"
+      className="panel group flex items-center gap-4 p-4 transition hover:border-[rgba(76,141,255,0.32)]"
     >
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-[#a99bff] transition group-hover:bg-[#7c66ff]/15">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[rgba(148,180,220,0.12)] bg-[rgba(76,141,255,0.06)] text-cyan-signal transition group-hover:bg-[rgba(76,141,255,0.14)]">
         <Icon className="h-[18px] w-[18px]" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-[12.5px] font-semibold text-white">{title}</p>
+        <p className="font-display text-[12.5px] font-semibold tracking-[-0.01em] text-white">{title}</p>
         <p className="mt-0.5 text-[10.5px] leading-relaxed text-slate-500">{description}</p>
       </div>
-      <ChevronRight className="h-4 w-4 shrink-0 text-slate-600 transition group-hover:translate-x-0.5 group-hover:text-[#c3baff]" />
+      <ChevronRight className="h-4 w-4 shrink-0 text-slate-600 transition group-hover:translate-x-0.5 group-hover:text-cyan-signal" />
     </Link>
   );
 }
@@ -394,10 +389,10 @@ function Onboarding() {
   ];
   return (
     <div className="panel relative overflow-hidden p-6 sm:p-7">
-      <div className="aurora -right-20 -top-24 h-56 w-72 bg-[#7058ff]/30" />
+      <div className="aurora -right-20 -top-24 h-56 w-72 bg-[rgba(76,141,255,0.28)]" />
       <div className="relative">
-        <p className="label-kicker mb-1.5">Get started</p>
-        <h2 className="text-xl font-semibold tracking-[-0.025em] text-white">
+        <p className="label-kicker mb-2">Get started</p>
+        <h2 className="font-display text-xl font-semibold tracking-[-0.03em] text-white">
           Your workspace is ready. Build your first pipeline.
         </h2>
         <div className="mt-5 grid gap-3 md:grid-cols-3">
@@ -405,17 +400,17 @@ function Onboarding() {
             <Link
               key={step.title}
               href={step.href}
-              className="group rounded-xl border border-white/8 bg-white/[0.025] p-4 transition hover:border-[#7c66ff]/35 hover:bg-[#7c66ff]/[0.06]"
+              className="group rounded-xl border border-[rgba(148,180,220,0.10)] bg-[rgba(160,200,255,0.02)] p-4 transition hover:border-[rgba(76,141,255,0.35)] hover:bg-[rgba(76,141,255,0.06)]"
             >
               <div className="mb-3 flex items-center justify-between">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-[#a99bff]">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(148,180,220,0.12)] bg-[rgba(76,141,255,0.06)] text-cyan-signal">
                   <step.icon className="h-4 w-4" />
                 </div>
-                <span className="font-mono text-[10px] text-slate-600">0{i + 1}</span>
+                <span className="font-mono text-[10px] tabular-nums text-slate-600">0{i + 1}</span>
               </div>
               <p className="text-[12.5px] font-semibold text-white">{step.title}</p>
               <p className="mt-1 text-[10.5px] leading-relaxed text-slate-500">{step.body}</p>
-              <span className="mt-3 inline-flex items-center gap-1 text-[10.5px] font-semibold text-[#b9aeff]">
+              <span className="mt-3 inline-flex items-center gap-1 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-cyan-signal">
                 {step.cta} <ChevronRight className="h-3 w-3" />
               </span>
             </Link>
