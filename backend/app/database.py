@@ -38,7 +38,12 @@ def _normalize_supabase_url(url: str) -> str:
     auth = quote(username, safe="")
     if password is not None:
         auth += ":" + quote(unquote(password), safe="")
-    netloc = auth + "@aws-0-ap-southeast-1.pooler.supabase.com"
+    # Supabase pooler hostnames include an infrastructure index.  The project
+    # is currently assigned to the Singapore `aws-1` pooler; unlike the direct
+    # `db.<ref>.supabase.co` hostname, this endpoint is reachable from Render's
+    # IPv4-only free runtime.
+    pooler_host = "aws-1-ap-southeast-1.pooler.supabase.com"
+    netloc = auth + "@" + pooler_host
     return urlunsplit((parsed.scheme, netloc, parsed.path or "/postgres", parsed.query, parsed.fragment))
 
 
