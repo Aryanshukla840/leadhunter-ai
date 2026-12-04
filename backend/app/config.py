@@ -69,7 +69,17 @@ class Settings(BaseSettings):
 
     @property
     def frontend_origins_list(self) -> list[str]:
-        return [o.strip().rstrip("/") for o in self.frontend_origins.split(",") if o.strip()]
+        origins = [o.strip().rstrip("/") for o in self.frontend_origins.split(",") if o.strip()]
+        # The production UI is served by the free Cloudflare Workers deployment.
+        # Keep this explicit because credentials are enabled and wildcard CORS
+        # origins are not permitted in that mode.
+        for production_origin in (
+            "https://leadhunter-ai.aryanshukla840.workers.dev",
+            "https://leadhunter-ai.pages.dev",
+        ):
+            if production_origin not in origins:
+                origins.append(production_origin)
+        return origins
 
     @property
     def overpass_endpoint_list(self) -> list[str]:
