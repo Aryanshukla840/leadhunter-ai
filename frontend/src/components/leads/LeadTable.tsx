@@ -16,11 +16,11 @@ export function LeadAvatar({ name, className }: { name: string; className?: stri
     .map((p) => p[0]?.toUpperCase())
     .join("");
   const palettes = [
-    "from-[#7c66ff]/30 to-[#35e0f0]/10 text-[#c3baff]",
-    "from-[#fbbf24]/20 to-[#fb7185]/10 text-[#fcd34d]",
-    "from-[#35e0f0]/20 to-[#b6f24a]/10 text-[#7de8f5]",
-    "from-[#b6f24a]/20 to-[#7c66ff]/10 text-[#d4f88a]",
-    "from-[#fb7185]/20 to-[#8b7bff]/10 text-[#fda4b4]",
+    "from-[#4c8dff]/25 to-[#38e1ff]/10 text-[#9cc4ff]",
+    "from-[#e9a94f]/20 to-[#ff6b81]/10 text-[#f3c176]",
+    "from-[#38e1ff]/20 to-[#9fe870]/10 text-[#8fe9f7]",
+    "from-[#9fe870]/20 to-[#4c8dff]/10 text-[#c5f39f]",
+    "from-[#ff6b81]/20 to-[#8b7bff]/10 text-[#ffa3b2]",
   ];
   let hash = 0;
   for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) % 997;
@@ -90,7 +90,7 @@ export function LeadTable({
   };
 
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto rounded-xl border border-[rgba(148,180,220,0.10)]">
       <table className="data-table min-w-[720px] table-fixed">
         <thead>
           <tr>
@@ -100,7 +100,7 @@ export function LeadTable({
                   type="checkbox"
                   checked={allSelected}
                   onChange={toggleAll}
-                  className="h-3.5 w-3.5 cursor-pointer accent-[#7c66ff]"
+                  className="h-3.5 w-3.5 cursor-pointer accent-[#4c8dff]"
                   aria-label="Select all"
                 />
               </th>
@@ -114,21 +114,21 @@ export function LeadTable({
             <th className="w-[155px] text-right">Actions</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="[&>tr]:h-[46px]">
           {leads.map((lead) => {
             const b = lead.business;
             const wa = whatsappLink(b.phone_e164);
             const tel = telLink(b.phone_e164);
             const siteMeta = WEBSITE_META[lead.website_status] ?? WEBSITE_META.UNKNOWN;
             return (
-              <tr key={lead.id} className={cn(selected.has(lead.id) && "bg-[#7c66ff]/[0.06]")}>
+              <tr key={lead.id} className={cn(selected.has(lead.id) && "bg-[rgba(76,141,255,0.07)]")}>
                 {selectable ? (
                   <td>
                     <input
                       type="checkbox"
                       checked={selected.has(lead.id)}
                       onChange={() => toggle(lead.id)}
-                      className="h-3.5 w-3.5 cursor-pointer accent-[#7c66ff]"
+                      className="h-3.5 w-3.5 cursor-pointer accent-[#4c8dff]"
                       aria-label={`Select ${b.name}`}
                     />
                   </td>
@@ -139,11 +139,11 @@ export function LeadTable({
                     <div className="min-w-0 flex-1">
                       <Link
                         href={`/leads/${lead.id}`}
-                        className="block w-full truncate font-medium text-slate-100 hover:text-[#c3baff]"
+                        className="block w-full truncate font-medium text-slate-100 hover:text-cyan-signal"
                       >
                         {b.name}
                       </Link>
-                      <p className="w-full truncate text-[10px] text-slate-500">
+                      <p className="line-clamp-1 w-full text-[10px] text-slate-500">
                         {b.category || "Uncategorized"}
                       </p>
                     </div>
@@ -174,7 +174,7 @@ export function LeadTable({
                       href={b.website}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-1 flex max-w-[130px] items-center gap-1 truncate text-[9.5px] text-slate-500 hover:text-[#c3baff]"
+                      className="mt-1 flex max-w-[130px] items-center gap-1 truncate text-[9.5px] text-slate-500 hover:text-cyan-signal"
                     >
                       <ExternalLink className="h-2.5 w-2.5 shrink-0" />
                       <span className="truncate">{host(b.website)}</span>
@@ -185,7 +185,7 @@ export function LeadTable({
                   <div className="flex items-center gap-2">
                     <ScoreRing score={lead.lead_score} size={36} stroke={3.5} />
                     <div className="hidden xl:block">
-                      <p className="text-[10px] font-semibold text-slate-300">
+                      <p className="font-mono text-[10px] font-medium tabular-nums text-slate-300">
                         {lead.lead_category || "Unscored"}
                       </p>
                       <p className="text-[9px] text-slate-500">{siteMeta.short}</p>
@@ -197,7 +197,7 @@ export function LeadTable({
                     <select
                       value={lead.status}
                       onChange={(e) => void onStatus(lead, e.target.value as LeadStatus)}
-                      className="w-[112px] rounded-md border border-white/10 bg-black/30 px-1.5 py-1 text-[10.5px] text-slate-300 outline-none focus:border-[#7c66ff]/60"
+                      className="field h-8 w-[112px] text-[11px]"
                     >
                       <option value="new">New</option>
                       <option value="contacted">Contacted</option>
@@ -215,8 +215,10 @@ export function LeadTable({
                     <button
                       onClick={() => void onSave(lead, !lead.saved)}
                       className={cn(
-                        "rounded-md p-1.5 transition",
-                        lead.saved ? "text-amber-300 hover:bg-amber-400/10" : "text-slate-600 hover:bg-white/5 hover:text-slate-300",
+                        "flex h-7 w-7 items-center justify-center rounded-lg transition",
+                        lead.saved
+                          ? "text-azure hover:bg-azure/10"
+                          : "text-slate-600 hover:bg-white/[0.06] hover:text-slate-300",
                       )}
                       title={lead.saved ? "Remove from saved" : "Save lead"}
                       aria-label={lead.saved ? "Remove from saved" : "Save lead"}
@@ -228,7 +230,7 @@ export function LeadTable({
                         href={wa}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="rounded-md p-1.5 text-slate-500 transition hover:bg-lime-400/10 hover:text-lime-300"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 transition hover:bg-lime-400/10 hover:text-lime-300"
                         title="Open WhatsApp"
                       >
                         <MessageCircle className="h-3.5 w-3.5" />
@@ -237,7 +239,7 @@ export function LeadTable({
                     {tel ? (
                       <a
                         href={tel}
-                        className="rounded-md p-1.5 text-slate-500 transition hover:bg-white/5 hover:text-slate-200"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 transition hover:bg-white/[0.06] hover:text-slate-200"
                         title="Call"
                       >
                         <Phone className="h-3.5 w-3.5" />
@@ -247,7 +249,7 @@ export function LeadTable({
                       <button
                         onClick={() => void onVerify(lead)}
                         disabled={busyId === lead.id}
-                        className="rounded-md px-1.5 py-1 text-[9.5px] font-semibold text-slate-500 transition hover:bg-white/5 hover:text-slate-200 disabled:opacity-40"
+                        className="rounded-lg px-1.5 py-1 font-mono text-[9px] font-medium uppercase tracking-[0.06em] text-slate-500 transition hover:bg-white/[0.06] hover:text-slate-200 disabled:opacity-40"
                         title="Verify website"
                       >
                         {busyId === lead.id ? "…" : "Verify"}

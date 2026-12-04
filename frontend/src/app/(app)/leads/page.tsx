@@ -38,6 +38,7 @@ import { TableSkeleton } from "@/components/ui/Skeleton";
 import { LeadTable } from "@/components/leads/LeadTable";
 import { LeadMap } from "@/components/map/LeadMapClient";
 import { Modal } from "@/components/ui/Modal";
+import { PageHeader } from "@/components/instrument/PageHeader";
 
 export default function LeadsPage() {
   const toast = useToast();
@@ -207,32 +208,32 @@ export default function LeadsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <p className="label-kicker mb-1.5">Pipeline</p>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-[26px] font-semibold tracking-[-0.035em] text-white">Leads</h1>
-            <span className="chip">{formatNumber(total)}</span>
-          </div>
-          <p className="mt-1 text-[12.5px] text-slate-400">
-            Every business you discover becomes a lead record with its own CRM state.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" size="sm" onClick={() => setImportOpen(true)}>
-            <Upload className="h-3.5 w-3.5" /> Import
-          </Button>
-          <Button variant="secondary" size="sm" onClick={() => setExportOpen(true)}>
-            <Download className="h-3.5 w-3.5" /> Export
-          </Button>
-          <Link href="/discover" className="btn btn-primary btn-sm">
-            <Plus className="h-3.5 w-3.5" /> Discover
-          </Link>
-        </div>
-      </div>
+      <PageHeader
+        kicker="Pipeline"
+        title={
+          <span className="flex items-center gap-2.5">
+            Leads
+            <span className="chip font-mono tabular-nums">{formatNumber(total)}</span>
+          </span>
+        }
+        description="Every business you discover becomes a lead record with its own CRM state."
+        actions={
+          <>
+            <Button variant="secondary" size="sm" onClick={() => setImportOpen(true)}>
+              <Upload className="h-3.5 w-3.5" /> Import
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => setExportOpen(true)}>
+              <Download className="h-3.5 w-3.5" /> Export
+            </Button>
+            <Link href="/discover" className="btn btn-primary btn-sm">
+              <Plus className="h-3.5 w-3.5" /> Discover
+            </Link>
+          </>
+        }
+      />
 
       {/* Filters */}
-      <Card className="p-3.5">
+      <div className="rounded-xl border border-[rgba(148,180,220,0.10)] bg-[rgba(10,15,24,0.55)] p-3">
         <div className="flex flex-col gap-2.5">
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative min-w-[200px] flex-1">
@@ -334,12 +335,12 @@ export default function LeadsPage() {
             {activeFilters > 0 ? (
               <button
                 onClick={resetFilters}
-                className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/10 px-2.5 text-[10.5px] text-slate-400 transition hover:bg-white/5 hover:text-white"
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-[rgba(160,200,255,0.18)] px-2.5 font-mono text-[10px] uppercase tracking-[0.06em] text-slate-400 transition hover:bg-[rgba(160,200,255,0.06)] hover:text-white"
               >
                 <X className="h-3 w-3" /> Clear {activeFilters}
               </button>
             ) : (
-              <span className="inline-flex items-center gap-1 text-[10.5px] text-slate-600">
+              <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.06em] text-slate-600">
                 <Filter className="h-3 w-3" /> Filters apply instantly
               </span>
             )}
@@ -357,15 +358,15 @@ export default function LeadsPage() {
             </Button>
           </div>
         </div>
-      </Card>
+      </div>
 
       {/* Bulk bar */}
       {selected.size > 0 ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#7c66ff]/25 bg-[#7c66ff]/[0.08] px-3.5 py-2.5">
-          <span className="text-[11.5px] font-semibold text-[#c3baff]">
+        <div className="sticky top-[60px] z-20 flex flex-wrap items-center gap-2 rounded-xl border border-[rgba(76,141,255,0.22)] bg-[rgba(76,141,255,0.08)] px-3 py-2 backdrop-blur">
+          <span className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#9cc4ff]">
             {selected.size} selected
           </span>
-          <span className="h-4 w-px bg-white/10" />
+          <span className="h-4 w-px bg-[rgba(148,180,220,0.14)]" />
           <select
             defaultValue=""
             onChange={(e) => {
@@ -394,7 +395,7 @@ export default function LeadsPage() {
           <div className="flex-1" />
           <button
             onClick={() => setSelected(new Set())}
-            className="rounded p-1 text-slate-400 hover:bg-white/5 hover:text-white"
+            className="rounded p-1 text-slate-400 hover:bg-white/[0.06] hover:text-white"
             aria-label="Clear selection"
           >
             <X className="h-3.5 w-3.5" />
@@ -444,7 +445,7 @@ export default function LeadsPage() {
         )}
 
         {view === "table" && leads && leads.total > 0 ? (
-          <div className="border-t border-white/8 px-4 py-3">
+          <div className="border-t border-[rgba(148,180,220,0.10)] px-4 py-3">
             <Pagination
               page={leads.page}
               pages={leads.pages}
@@ -517,8 +518,8 @@ export default function LeadsPage() {
 function StepCard({ n, title, text }: { n: string; title: string; text: string }) {
   return (
     <Card className="p-4">
-      <p className="mb-1 font-mono text-[10px] text-[#8b7bff]">{n}</p>
-      <h3 className="text-[12px] font-semibold text-white">{title}</h3>
+      <p className="mb-1.5 font-mono text-[10px] tabular-nums text-cyan-signal">{n}</p>
+      <h3 className="font-display text-[12px] font-semibold text-white">{title}</h3>
       <p className="mt-1 text-[10.5px] leading-relaxed text-slate-500">{text}</p>
     </Card>
   );
@@ -538,9 +539,9 @@ function ExportRow({
   return (
     <button
       onClick={onClick}
-      className="flex w-full items-center gap-3 rounded-xl border border-white/8 bg-white/[0.02] p-3 text-left transition hover:border-[#7c66ff]/35 hover:bg-[#7c66ff]/[0.06]"
+      className="flex w-full items-center gap-3 rounded-xl border border-[rgba(148,180,220,0.10)] bg-[rgba(160,200,255,0.02)] p-3 text-left transition hover:border-[rgba(76,141,255,0.35)] hover:bg-[rgba(76,141,255,0.06)]"
     >
-      <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-[#a99bff]">
+      <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(148,180,220,0.12)] bg-[rgba(76,141,255,0.06)] text-cyan-signal">
         <Icon className="h-4 w-4" />
       </div>
       <div className="min-w-0 flex-1">
@@ -621,7 +622,9 @@ function ImportModal({
         }}
         className={cn(
           "flex flex-col items-center justify-center rounded-xl border border-dashed px-6 py-10 text-center transition",
-          drag ? "border-[#7c66ff]/60 bg-[#7c66ff]/10" : "border-white/15 bg-white/[0.02]",
+          drag
+            ? "border-[rgba(76,141,255,0.60)] bg-[rgba(76,141,255,0.10)]"
+            : "border-[rgba(160,200,255,0.22)] bg-[rgba(76,141,255,0.04)]",
         )}
       >
         <Upload className="mb-3 h-6 w-6 text-slate-500" />
@@ -639,7 +642,7 @@ function ImportModal({
         ) : (
           <>
             <label className="cursor-pointer text-[12.5px] font-medium text-slate-200">
-              <span className="text-[#b9aeff]">Choose a file</span> or drag and drop
+              <span className="text-cyan-signal">Choose a file</span> or drag and drop
               <input
                 type="file"
                 accept=".csv,.xlsx,.xls"
@@ -652,7 +655,7 @@ function ImportModal({
         )}
       </div>
 
-      <div className="mt-4 rounded-xl border border-white/8 bg-white/[0.02] p-3.5">
+      <div className="mt-4 rounded-xl border border-[rgba(148,180,220,0.10)] bg-[rgba(160,200,255,0.02)] p-3.5">
         <p className="text-[11px] font-semibold text-slate-200">Supported columns</p>
         <p className="mt-1 text-[10px] leading-relaxed text-slate-500">
           name, category, category_key, country_code, country, state, city, address, phone, website,
@@ -666,7 +669,7 @@ function ImportModal({
               "text/csv",
             )
           }
-          className="mt-2 text-[10px] font-semibold text-[#b9aeff] hover:text-white"
+          className="mt-2 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-cyan-signal hover:text-white"
         >
           Download blank template
         </button>
