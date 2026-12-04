@@ -146,7 +146,7 @@ export default function LeadDetailPage() {
     return (
       <Card className="p-8 text-center">
         <AlertTriangle className="mx-auto mb-3 h-6 w-6 text-rose-300" />
-        <h2 className="text-sm font-semibold text-white">Lead not found</h2>
+        <h2 className="font-display text-sm font-semibold text-white">Lead not found</h2>
         <p className="mt-1 text-xs text-slate-400">{error || "This lead may have been deleted."}</p>
         <Link href="/leads" className="btn btn-secondary btn-sm mt-4">
           Back to leads
@@ -171,48 +171,52 @@ export default function LeadDetailPage() {
       </Link>
 
       {/* Header */}
-      <Card className="relative overflow-hidden">
-        <div className="aurora -right-24 -top-28 h-56 w-80 bg-[#7058ff]/25" />
-        <div className="relative flex flex-col gap-4 p-5 sm:flex-row sm:items-start">
-          <LeadAvatar name={business.name} className="h-14 w-14 rounded-2xl text-lg" />
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-[24px] font-semibold tracking-[-0.03em] text-white">{business.name}</h1>
-              <StatusBadge status={lead.status} />
-              {lead.saved ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold text-amber-300 ring-1 ring-inset ring-amber-400/25">
-                  <Star className="h-2.5 w-2.5 fill-current" /> Saved
+      <section className="panel relative overflow-hidden">
+        <div className="aurora -right-24 -top-28 h-56 w-80 bg-[rgba(76,141,255,0.22)]" />
+        <div className="relative flex flex-col gap-5 p-5 lg:flex-row lg:items-start lg:justify-between">
+          <div className="flex min-w-0 flex-1 items-start gap-4">
+            <LeadAvatar name={business.name} className="h-14 w-14 shrink-0 rounded-2xl text-lg" />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="font-display text-[24px] font-semibold tracking-[-0.03em] text-white">
+                  {business.name}
+                </h1>
+                <StatusBadge status={lead.status} />
+                {lead.saved ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-azure/30 bg-azure/15 px-2 py-0.5 font-mono text-[9.5px] font-medium uppercase tracking-[0.06em] text-azure">
+                    <Star className="h-2.5 w-2.5 fill-current" /> Saved
+                  </span>
+                ) : null}
+              </div>
+              <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-slate-400">
+                <span className="inline-flex items-center gap-1">
+                  <Users className="h-3 w-3" /> {business.category || "Uncategorized"}
                 </span>
-              ) : null}
-            </div>
-            <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-slate-400">
-              <span className="inline-flex items-center gap-1">
-                <Users className="h-3 w-3" /> {business.category || "Uncategorized"}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <MapPin className="h-3 w-3" />
-                {[business.city, business.state, business.country].filter(Boolean).join(", ") || "Location unknown"}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <Clock className="h-3 w-3" /> Added {formatDateTime(lead.created_at)}
-              </span>
-            </p>
-            <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              <WebsiteBadge status={lead.website_status} />
-              <span className="chip">
-                <Globe2 className="h-2.5 w-2.5" /> {business.provider === "overpass" ? "OpenStreetMap" : business.provider === "google_places" ? "Google Places" : business.provider}
-              </span>
-              {business.rating !== null ? (
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="h-3 w-3" />
+                  {[business.city, business.state, business.country].filter(Boolean).join(", ") || "Location unknown"}
+                </span>
+                <span className="inline-flex items-center gap-1 font-mono text-[10.5px]">
+                  <Clock className="h-3 w-3" /> Added {formatDateTime(lead.created_at)}
+                </span>
+              </p>
+              <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                <WebsiteBadge status={lead.website_status} />
                 <span className="chip">
-                  <Star className="h-2.5 w-2.5 fill-amber-300 text-amber-300" /> {business.rating.toFixed(1)} ·{" "}
-                  {formatNumber(business.review_count)} reviews
+                  <Globe2 className="h-2.5 w-2.5" /> {business.provider === "overpass" ? "OpenStreetMap" : business.provider === "google_places" ? "Google Places" : business.provider}
                 </span>
-              ) : null}
-              {lead.last_contacted_at ? (
-                <span className="chip">
-                  <MessageCircle className="h-2.5 w-2.5" /> Contacted {relativeTime(lead.last_contacted_at)}
-                </span>
-              ) : null}
+                {business.rating !== null ? (
+                  <span className="chip">
+                    <Star className="h-2.5 w-2.5 fill-amber-300 text-amber-300" /> {business.rating.toFixed(1)} ·{" "}
+                    {formatNumber(business.review_count)} reviews
+                  </span>
+                ) : null}
+                {lead.last_contacted_at ? (
+                  <span className="chip">
+                    <MessageCircle className="h-2.5 w-2.5" /> Contacted {relativeTime(lead.last_contacted_at)}
+                  </span>
+                ) : null}
+              </div>
             </div>
           </div>
 
@@ -223,7 +227,7 @@ export default function LeadDetailPage() {
               onClick={() => void patchLead({ saved: !lead.saved }, "save")}
               loading={busy === "save"}
             >
-              <Star className={cn("h-3.5 w-3.5", lead.saved && "fill-current text-amber-300")} />
+              <Star className={cn("h-3.5 w-3.5", lead.saved && "fill-current text-azure")} />
               {lead.saved ? "Saved" : "Save"}
             </Button>
             {wa ? (
@@ -238,7 +242,7 @@ export default function LeadDetailPage() {
             ) : null}
             <button
               onClick={() => setDeleteOpen(true)}
-              className="rounded-lg p-2 text-slate-600 transition hover:bg-rose-400/10 hover:text-rose-300"
+              className="rounded-lg border border-[rgba(148,180,220,0.10)] p-2 text-slate-600 transition hover:border-[rgba(255,107,129,0.30)] hover:bg-rose-400/10 hover:text-rose-300"
               title="Delete lead"
               aria-label="Delete lead"
             >
@@ -247,19 +251,21 @@ export default function LeadDetailPage() {
           </div>
         </div>
 
-        <div className="relative grid gap-2 border-t border-white/8 p-4 sm:grid-cols-4">
+        <div className="relative grid gap-2 border-t border-[rgba(148,180,220,0.10)] bg-[rgba(4,6,10,0.35)] p-4 sm:grid-cols-4">
           <HeadStat label="Lead score" value={lead.lead_score === null ? "—" : `${lead.lead_score}/100`} tone={tone.text} hint={lead.lead_category || "Unscored"} />
           <HeadStat label="Website" value={siteMeta.short} tone={siteMeta.tone.includes("amber") ? "text-amber-300" : siteMeta.tone.includes("rose") ? "text-rose-300" : "text-slate-200"} hint={lead.website_confidence ? `${lead.website_confidence} confidence` : "Not verified"} />
           <HeadStat label="Outreach" value={String(data.outreach.length)} tone="text-slate-200" hint={`${pendingFollowups.length} pending follow-up${pendingFollowups.length === 1 ? "" : "s"}`} />
-          <div className="rounded-lg border border-white/8 bg-white/[0.025] px-3 py-2">
-            <p className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">Pipeline status</p>
+          <div className="rounded-lg border border-[rgba(148,180,220,0.10)] bg-[rgba(10,15,24,0.55)] px-3 py-2">
+            <p className="font-mono text-[9px] font-medium uppercase tracking-[0.10em] text-slate-500">
+              Pipeline status
+            </p>
             <select
               value={statusDraft || lead.status}
               onChange={(e) => {
                 setStatusDraft(e.target.value as LeadStatus);
                 void patchLead({ status: e.target.value }, "status").then(() => setStatusDraft(""));
               }}
-              className="mt-1 w-full rounded-md border border-white/10 bg-black/30 px-1.5 py-1 text-[11px] text-slate-200 outline-none focus:border-[#7c66ff]/60"
+              className="field mt-1 h-8 text-[11px]"
             >
               <option value="new">New</option>
               <option value="contacted">Contacted</option>
@@ -270,13 +276,13 @@ export default function LeadDetailPage() {
             </select>
           </div>
         </div>
-      </Card>
+      </section>
 
       <Tabs items={TABS} value={tab} onChange={setTab} />
 
       {tab === "overview" ? (
-        <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
-          <div className="space-y-4">
+        <div className="mt-4 grid gap-3 xl:grid-cols-[1fr_380px]">
+          <div className="space-y-3">
             <BusinessCard business={business} lead={lead} />
             <Card>
               <CardHeader
@@ -304,7 +310,7 @@ export default function LeadDetailPage() {
                 {lead.score_reasons?.length ? (
                   <ul className="mt-4 space-y-1.5">
                     {lead.score_reasons.map((reason, i) => (
-                      <li key={i} className="flex items-start gap-2 rounded-lg border border-white/6 bg-white/[0.02] px-3 py-2 text-[11px] leading-relaxed text-slate-300">
+                      <li key={i} className="flex items-start gap-2 rounded-lg border border-[rgba(148,180,220,0.08)] bg-[rgba(160,200,255,0.02)] px-3 py-2 text-[11px] leading-relaxed text-slate-300">
                         <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0 text-lime-300/80" /> {reason}
                       </li>
                     ))}
@@ -315,14 +321,14 @@ export default function LeadDetailPage() {
             <LeadFollowups leadId={lead.id} items={data.followups} onChanged={refresh} />
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-3">
             <ContactCard lead={lead} business={business} onVerify={() => void verify()} busy={busy === "verify"} />
             <Card>
               <CardHeader kicker="Website evidence" title="Listing vs. reality" />
               <div className="space-y-3 p-5 pt-4">
                 <p className="text-[11px] leading-relaxed text-slate-400">{siteMeta.description}</p>
                 {lead.website_note ? (
-                  <p className="rounded-lg border border-white/8 bg-black/20 px-3 py-2 text-[10.5px] leading-relaxed text-slate-400">
+                  <p className="rounded-lg border border-[rgba(148,180,220,0.10)] bg-[rgba(4,6,10,0.45)] px-3 py-2 text-[10.5px] leading-relaxed text-slate-400">
                     {lead.website_note}
                   </p>
                 ) : null}
@@ -380,7 +386,7 @@ export default function LeadDetailPage() {
       ) : null}
 
       {tab === "activity" ? (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="mt-4 grid gap-3 lg:grid-cols-2">
           <LeadNotes leadId={lead.id} items={data.notes} onChanged={refresh} />
           <LeadFollowups leadId={lead.id} items={data.followups} onChanged={refresh} />
         </div>
@@ -431,10 +437,12 @@ function HeadStat({
   hint: string;
 }) {
   return (
-    <div className="rounded-lg border border-white/8 bg-white/[0.025] px-3 py-2">
-      <p className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
-      <p className={cn("mt-0.5 truncate text-[15px] font-bold tabular-nums", tone)}>{value}</p>
-      <p className="truncate text-[9px] text-slate-600">{hint}</p>
+    <div className="rounded-lg border border-[rgba(148,180,220,0.10)] bg-[rgba(10,15,24,0.55)] px-3 py-2">
+      <p className="font-mono text-[9px] font-medium uppercase tracking-[0.10em] text-slate-500">{label}</p>
+      <p className={cn("mt-1 truncate font-display text-[15px] font-semibold tabular-nums tracking-[-0.02em]", tone)}>
+        {value}
+      </p>
+      <p className="truncate font-mono text-[9px] text-slate-600">{hint}</p>
     </div>
   );
 }
@@ -482,13 +490,13 @@ function BusinessCard({ business, lead }: { business: Business; lead: Lead }) {
       />
       <dl className="grid gap-x-6 gap-y-0 p-5 pt-4 sm:grid-cols-2">
         {rows.map((row) => (
-          <div key={row.label} className="flex items-start justify-between gap-3 border-b border-white/5 py-2 last:border-0">
+          <div key={row.label} className="flex items-start justify-between gap-3 border-b border-[rgba(148,180,220,0.07)] py-2 last:border-0">
             <dt className="shrink-0 text-[10.5px] text-slate-500">{row.label}</dt>
             <dd className="min-w-0 break-words text-right text-[11px] text-slate-300">{row.value}</dd>
           </div>
         ))}
       </dl>
-      <div className="rounded-b-xl border-t border-white/8 bg-black/20 px-5 py-2.5 text-[9.5px] text-slate-600">
+      <div className="rounded-b-xl border-t border-[rgba(148,180,220,0.10)] bg-[rgba(4,6,10,0.45)] px-5 py-2.5 text-[9.5px] text-slate-600">
         Lead ID <span className="font-mono">{lead.id}</span>
       </div>
     </Card>
@@ -517,7 +525,7 @@ function ContactCard({
             href={business.website}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-3 rounded-lg border border-white/8 bg-white/[0.02] px-3 py-2.5 transition hover:border-white/15"
+            className="flex items-center gap-3 rounded-lg border border-[rgba(148,180,220,0.10)] bg-[rgba(160,200,255,0.02)] px-3 py-2.5 transition hover:border-[rgba(160,200,255,0.22)]"
           >
             <Globe2 className="h-4 w-4 text-cyan-300" />
             <div className="min-w-0 flex-1">
@@ -528,7 +536,7 @@ function ContactCard({
           </a>
         ) : null}
         {business.phone_e164 ? (
-          <div className="rounded-lg border border-white/8 bg-white/[0.02] px-3 py-2.5">
+          <div className="rounded-lg border border-[rgba(148,180,220,0.10)] bg-[rgba(160,200,255,0.02)] px-3 py-2.5">
             <p className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">Phone</p>
             <p className="mt-0.5 font-mono text-[13px] font-semibold text-slate-100">{business.phone_e164}</p>
             <div className="mt-2 flex gap-1.5">
@@ -548,7 +556,7 @@ function ContactCard({
             </p>
           </div>
         ) : (
-          <div className="rounded-lg border border-white/8 bg-white/[0.02] px-3 py-2.5">
+          <div className="rounded-lg border border-[rgba(148,180,220,0.10)] bg-[rgba(160,200,255,0.02)] px-3 py-2.5">
             <p className="text-[11px] text-slate-400">No phone number was listed by the provider.</p>
             <p className="mt-1 text-[9.5px] text-slate-600">Try verifying the website or searching the business name.</p>
           </div>
@@ -557,9 +565,9 @@ function ContactCard({
           <button
             onClick={onVerify}
             disabled={busy}
-            className="flex w-full items-center gap-3 rounded-lg border border-[#7c66ff]/25 bg-[#7c66ff]/[0.07] px-3 py-2.5 text-left transition hover:border-[#7c66ff]/40 disabled:opacity-50"
+            className="flex w-full items-center gap-3 rounded-lg border border-[rgba(76,141,255,0.28)] bg-[rgba(76,141,255,0.08)] px-3 py-2.5 text-left transition hover:border-[rgba(76,141,255,0.45)] disabled:opacity-50"
           >
-            <Radar className="h-4 w-4 text-[#b9aeff]" />
+            <Radar className="h-4 w-4 text-cyan-signal" />
             <div className="min-w-0 flex-1">
               <p className="text-[11.5px] font-semibold text-white">Search for a possible website</p>
               <p className="text-[9.5px] text-slate-500">Optional second-stage lookup, if configured.</p>
@@ -589,7 +597,7 @@ function VerificationTab({
   busy: string | null;
 }) {
   return (
-    <div className="grid gap-4 xl:grid-cols-[1fr_360px]">
+    <div className="mt-4 grid gap-3 xl:grid-cols-[1fr_360px]">
       <Card>
         <CardHeader
           kicker="Evidence log"
@@ -609,25 +617,37 @@ function VerificationTab({
             }
           />
         ) : (
-          <div className="divide-y divide-white/5">
+          <div className="border-t border-[rgba(148,180,220,0.10)]">
             {verifications.map((v) => {
               const meta = WEBSITE_META[v.result] ?? WEBSITE_META.UNKNOWN;
               return (
-                <div key={v.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-start">
-                  <span className={cn("mt-1 h-2 w-2 shrink-0 rounded-full", meta.dot)} />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
+                <div
+                  key={v.id}
+                  className="flex flex-col gap-2.5 border-b border-[rgba(148,180,220,0.07)] px-4 py-3 last:border-b-0 sm:flex-row sm:items-start"
+                >
+                  <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", meta.dot)} />
+                  <dl className="grid min-w-0 flex-1 grid-cols-[86px_1fr] gap-x-3 gap-y-1 font-mono text-[10px]">
+                    <dt className="uppercase tracking-[0.08em] text-slate-600">Result</dt>
+                    <dd>
                       <WebsiteBadge status={v.result} />
-                      <span className="chip !text-[9px]">{v.confidence} confidence</span>
-                      <span className="chip !text-[9px]">HTTP {v.status_code ?? "—"}</span>
-                    </div>
-                    <p className="mt-1 break-all text-[10.5px] text-slate-400">{v.url || "No URL recorded"}</p>
-                    {v.notes ? <p className="mt-0.5 text-[10px] leading-relaxed text-slate-500">{v.notes}</p> : null}
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <p className="text-[10px] text-slate-500">{formatDateTime(v.checked_at)}</p>
-                    <p className="text-[9px] text-slate-600">{v.source}</p>
-                  </div>
+                    </dd>
+                    <dt className="uppercase tracking-[0.08em] text-slate-600">Confidence</dt>
+                    <dd className="text-slate-300">{v.confidence}</dd>
+                    <dt className="uppercase tracking-[0.08em] text-slate-600">HTTP</dt>
+                    <dd className="tabular-nums text-slate-300">{v.status_code ?? "—"}</dd>
+                    <dt className="uppercase tracking-[0.08em] text-slate-600">URL</dt>
+                    <dd className="break-all text-slate-400">{v.url || "No URL recorded"}</dd>
+                    {v.notes ? (
+                      <>
+                        <dt className="uppercase tracking-[0.08em] text-slate-600">Notes</dt>
+                        <dd className="leading-relaxed text-slate-500">{v.notes}</dd>
+                      </>
+                    ) : null}
+                    <dt className="uppercase tracking-[0.08em] text-slate-600">Checked</dt>
+                    <dd className="tabular-nums text-slate-500">{formatDateTime(v.checked_at)}</dd>
+                    <dt className="uppercase tracking-[0.08em] text-slate-600">Source</dt>
+                    <dd className="text-slate-500">{v.source}</dd>
+                  </dl>
                 </div>
               );
             })}
@@ -635,7 +655,7 @@ function VerificationTab({
         )}
       </Card>
 
-      <div className="space-y-4">
+      <div className="space-y-3">
         <Card>
           <CardHeader kicker="Current state" title="Website status" />
           <div className="space-y-3 p-5 pt-4">
@@ -643,7 +663,7 @@ function VerificationTab({
             <p className="text-[11px] leading-relaxed text-slate-400">
               {(WEBSITE_META[lead.website_status] ?? WEBSITE_META.UNKNOWN).description}
             </p>
-            <div className="rounded-lg border border-white/8 bg-black/20 px-3 py-2 text-[10px] text-slate-500">
+            <div className="rounded-lg border border-[rgba(148,180,220,0.10)] bg-[rgba(4,6,10,0.45)] px-3 py-2 text-[10px] text-slate-500">
               <p>Listed URL: <span className="break-all text-slate-300">{business.website || "none"}</span></p>
               <p className="mt-1">Source: <span className="text-slate-300">{business.website_source || "n/a"}</span></p>
               <p className="mt-1">Confidence: <span className="text-slate-300">{lead.website_confidence || "unknown"}</span></p>
@@ -660,7 +680,7 @@ function VerificationTab({
         </Card>
         <Card className="p-4">
           <div className="mb-2 flex items-center gap-2">
-            <CalendarClock className="h-3.5 w-3.5 text-amber-300" />
+            <CalendarClock className="h-3.5 w-3.5 text-cyan-signal" />
             <h3 className="text-[11.5px] font-semibold text-white">Verification policy</h3>
           </div>
           <ul className="space-y-1.5 text-[10.5px] leading-relaxed text-slate-500">

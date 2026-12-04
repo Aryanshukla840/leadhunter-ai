@@ -100,19 +100,23 @@ export function LeadFollowups({
           className="py-8"
         />
       ) : (
-        <div className="divide-y divide-white/5 border-t border-white/8">
+        <div className="space-y-2 border-t border-[rgba(148,180,220,0.10)] p-4 pt-3">
           {items.map((item) => {
             const overdue = item.status === "pending" && new Date(item.due_at).getTime() < Date.now();
             const meta = STATUS_META[item.status] ?? STATUS_META.pending;
+            const rail = overdue ? "bg-rose-400" : meta.dot;
             return (
-              <div key={item.id} className="group flex items-center gap-3 px-4 py-2.5">
-                <span className={cn("h-2 w-2 shrink-0 rounded-full", meta.dot)} />
+              <div
+                key={item.id}
+                className="group flex items-center gap-3 rounded-lg border border-[rgba(148,180,220,0.08)] bg-[rgba(13,20,31,0.6)] px-3 py-2.5"
+              >
+                <span className={cn("h-8 w-[2px] shrink-0 rounded-full", rail)} />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11.5px] font-medium text-slate-200">
+                  <p className="font-mono text-[11px] font-medium tabular-nums text-slate-200">
                     {formatDateTime(item.due_at)}
-                    {overdue ? <span className="ml-1.5 text-[9.5px] font-semibold text-rose-300">overdue</span> : null}
+                    {overdue ? <span className="ml-1.5 text-[9px] font-semibold uppercase tracking-[0.06em] text-rose-300">overdue</span> : null}
                     {item.status === "pending" ? (
-                      <span className="ml-1.5 text-[9.5px] font-normal text-slate-500">{relativeTime(item.due_at)}</span>
+                      <span className="ml-1.5 font-normal text-slate-500">{relativeTime(item.due_at)}</span>
                     ) : null}
                   </p>
                   {item.note ? <p className="truncate text-[10px] text-slate-500">{item.note}</p> : null}
@@ -129,7 +133,7 @@ export function LeadFollowups({
                     </button>
                     <button
                       onClick={() => void setStatus(item, "cancelled")}
-                      className="rounded p-1 text-slate-600 transition hover:bg-white/5 hover:text-slate-300"
+                      className="rounded p-1 text-slate-600 transition hover:bg-white/[0.05] hover:text-slate-300"
                       title="Cancel"
                       aria-label="Cancel follow-up"
                     >
@@ -143,7 +147,7 @@ export function LeadFollowups({
                 )}
                 <button
                   onClick={() => void remove(item)}
-                  className="rounded p-1 text-slate-700 opacity-0 transition hover:bg-white/5 hover:text-rose-300 group-hover:opacity-100"
+                  className="rounded p-1 text-slate-700 opacity-0 transition hover:bg-rose-400/10 hover:text-rose-300 group-hover:opacity-100 focus-visible:opacity-100"
                   aria-label="Delete follow-up"
                 >
                   <Trash2 className="h-3 w-3" />

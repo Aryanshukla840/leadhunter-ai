@@ -62,10 +62,10 @@ export function LeadNotes({
           rows={3}
           maxLength={5000}
           placeholder="What did you learn about this business? Decision maker, budget, timing…"
-          className="field resize-y text-[11.5px]"
+          className="field min-h-[76px] resize-y text-[11.5px]"
         />
         <div className="mt-2 flex items-center justify-between">
-          <span className="text-[9.5px] text-slate-600">{body.length}/5000</span>
+          <span className="font-mono text-[9.5px] tabular-nums text-slate-600">{body.length}/5000</span>
           <Button variant="primary" size="sm" onClick={() => void add()} loading={saving} disabled={!body.trim()}>
             {!saving ? <NotebookPen className="h-3 w-3" /> : null} Add note
           </Button>
@@ -80,16 +80,19 @@ export function LeadNotes({
           className="py-8"
         />
       ) : (
-        <div className="divide-y divide-white/5 border-t border-white/8">
+        <div className="space-y-2 border-t border-[rgba(148,180,220,0.10)] p-4 pt-3">
           {items.map((note) => (
-            <div key={note.id} className="group flex items-start gap-2 px-4 py-2.5">
+            <div
+              key={note.id}
+              className="group flex items-start gap-2 rounded-lg border border-[rgba(148,180,220,0.08)] bg-[rgba(13,20,31,0.6)] p-3"
+            >
               <div className="min-w-0 flex-1">
                 <p className="whitespace-pre-wrap text-[11.5px] leading-relaxed text-slate-300">{note.body}</p>
-                <p className="mt-0.5 text-[9.5px] text-slate-600">{formatDateTime(note.created_at)}</p>
+                <p className="mt-1 font-mono text-[9px] tabular-nums text-slate-600">{formatDateTime(note.created_at)}</p>
               </div>
               <button
                 onClick={() => void remove(note.id)}
-                className="rounded p-1 text-slate-700 opacity-0 transition hover:bg-white/5 hover:text-rose-300 group-hover:opacity-100"
+                className="rounded p-1 text-slate-700 opacity-0 transition hover:bg-rose-400/10 hover:text-rose-300 group-hover:opacity-100 focus-visible:opacity-100"
                 aria-label="Delete note"
               >
                 <Trash2 className="h-3 w-3" />
