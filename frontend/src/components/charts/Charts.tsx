@@ -18,24 +18,24 @@ import type { ChartPoint } from "@/lib/types";
 import { formatNumber } from "@/lib/utils";
 
 const TOOLTIP_STYLE = {
-  background: "#0d1320",
-  border: "1px solid rgba(255,255,255,0.12)",
+  background: "#0d141f",
+  border: "1px solid rgba(160, 200, 255, 0.18)",
   borderRadius: 10,
   fontSize: 11,
-  color: "#e8ecf6",
+  color: "#eef4fb",
   padding: "6px 10px",
-  boxShadow: "0 18px 50px -20px rgba(0,0,0,0.9)",
+  boxShadow: "0 24px 60px -24px rgba(0, 0, 0, 0.95)",
 };
 
 export const CHART_COLORS = [
+  "#4c8dff",
+  "#38e1ff",
   "#8b7bff",
-  "#35e0f0",
-  "#b6f24a",
-  "#fbbf24",
-  "#fb7185",
-  "#60a5fa",
-  "#c084fc",
-  "#34d399",
+  "#9fe870",
+  "#ff6b81",
+  "#e9a94f",
+  "#8fa1b8",
+  "#3fb6a8",
 ];
 
 export function DiscoveryAreaChart({ data }: { data: ChartPoint[] }) {
@@ -49,21 +49,21 @@ export function DiscoveryAreaChart({ data }: { data: ChartPoint[] }) {
         <AreaChart data={formatted} margin={{ top: 10, right: 6, left: -22, bottom: 0 }}>
           <defs>
             <linearGradient id="discoveryFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#8b7bff" stopOpacity={0.4} />
-              <stop offset="100%" stopColor="#8b7bff" stopOpacity={0.02} />
+              <stop offset="0%" stopColor="#4c8dff" stopOpacity={0.18} />
+              <stop offset="100%" stopColor="#4c8dff" stopOpacity={0.02} />
             </linearGradient>
           </defs>
-          <CartesianGrid stroke="rgba(255,255,255,0.055)" vertical={false} />
+          <CartesianGrid stroke="rgba(148,180,220,0.10)" vertical={false} />
           <XAxis
             dataKey="short"
-            tick={{ fill: "#5d6579", fontSize: 9.5 }}
+            tick={{ fill: "#5b6b80", fontSize: 9.5 }}
             axisLine={false}
             tickLine={false}
             interval="preserveStartEnd"
             minTickGap={18}
           />
           <YAxis
-            tick={{ fill: "#5d6579", fontSize: 9.5 }}
+            tick={{ fill: "#5b6b80", fontSize: 9.5 }}
             axisLine={false}
             tickLine={false}
             allowDecimals={false}
@@ -71,16 +71,16 @@ export function DiscoveryAreaChart({ data }: { data: ChartPoint[] }) {
           />
           <Tooltip
             contentStyle={TOOLTIP_STYLE}
-            labelStyle={{ color: "#8b93a7", fontSize: 10 }}
+            labelStyle={{ color: "#8fa1b8", fontSize: 10 }}
             formatter={(value) => [formatNumber(Number(value)), "Leads"]}
           />
           <Area
             type="monotone"
             dataKey="value"
-            stroke="#8b7bff"
+            stroke="#4c8dff"
             strokeWidth={2}
             fill="url(#discoveryFill)"
-            activeDot={{ r: 3, fill: "#b9aeff", stroke: "#0b0f1a", strokeWidth: 2 }}
+            activeDot={{ r: 3, fill: "#8fc0ff", stroke: "#06090f", strokeWidth: 2 }}
           />
         </AreaChart>
       </ResponsiveContainer>
@@ -98,11 +98,11 @@ export function WebsiteDonut({ data }: { data: ChartPoint[] }) {
     UNKNOWN: "Unverified",
   };
   const colorMap: Record<string, string> = {
-    NO_WEBSITE_LISTED: "#fbbf24",
-    WEBSITE_FOUND: "#7c8aa5",
-    POSSIBLE_WEBSITE: "#35e0f0",
-    WEBSITE_INACCESSIBLE: "#fb7185",
-    UNKNOWN: "#4b5568",
+    NO_WEBSITE_LISTED: "#e9a94f",
+    WEBSITE_FOUND: "#8fa1b8",
+    POSSIBLE_WEBSITE: "#38e1ff",
+    WEBSITE_INACCESSIBLE: "#ff6b81",
+    UNKNOWN: "#55677d",
   };
   const rows = data.map((d, i) => ({
     ...d,
@@ -161,7 +161,7 @@ export function WebsiteDonut({ data }: { data: ChartPoint[] }) {
 
 export function HorizontalBars({
   data,
-  color = "#8b7bff",
+  color = "#4c8dff",
   max = 8,
 }: {
   data: ChartPoint[];
@@ -181,7 +181,7 @@ export function HorizontalBars({
             <span className="truncate text-slate-400">{row.label}</span>
             <span className="font-semibold tabular-nums text-slate-200">{formatNumber(row.value)}</span>
           </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.055]">
+          <div className="h-1.5 overflow-hidden rounded-full bg-[rgba(148,180,220,0.08)]">
             <div
               className="h-full rounded-full transition-all duration-700"
               style={{
@@ -205,15 +205,15 @@ export function ScoreHistogram({ data }: { data: ChartPoint[] }) {
     <div className="h-[190px] w-full">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={rows} margin={{ top: 8, right: 4, left: -28, bottom: 0 }}>
-          <CartesianGrid stroke="rgba(255,255,255,0.055)" vertical={false} />
+          <CartesianGrid stroke="rgba(148,180,220,0.10)" vertical={false} />
           <XAxis
             dataKey="label"
-            tick={{ fill: "#5d6579", fontSize: 9.5 }}
+            tick={{ fill: "#5b6b80", fontSize: 9.5 }}
             axisLine={false}
             tickLine={false}
           />
           <YAxis
-            tick={{ fill: "#5d6579", fontSize: 9.5 }}
+            tick={{ fill: "#5b6b80", fontSize: 9.5 }}
             axisLine={false}
             tickLine={false}
             allowDecimals={false}
@@ -221,12 +221,12 @@ export function ScoreHistogram({ data }: { data: ChartPoint[] }) {
           />
           <Tooltip
             contentStyle={TOOLTIP_STYLE}
-            cursor={{ fill: "rgba(255,255,255,0.04)" }}
+            cursor={{ fill: "rgba(148,180,220,0.06)" }}
             formatter={(value) => [formatNumber(Number(value)), "Leads"]}
           />
           <Bar dataKey="value" radius={[5, 5, 0, 0]}>
             {rows.map((row, i) => (
-              <Cell key={row.label} fill={["#4b5568", "#35e0f0", "#fbbf24", "#f59e0b", "#b6f24a"][i]} />
+              <Cell key={row.label} fill={["#55677d", "#6e8098", "#38e1ff", "#e9a94f", "#9fe870"][i]} />
             ))}
           </Bar>
         </BarChart>
@@ -248,13 +248,13 @@ export function PipelineFunnel({ data }: { data: ChartPoint[] }) {
   const map = new Map(data.map((d) => [d.label, d.value]));
   const rows = order.map((key) => ({ key, label: labels[key], value: map.get(key) || 0 }));
   const peak = Math.max(...rows.map((r) => r.value), 1);
-  const colors = ["#60a5fa", "#8b7bff", "#b6f24a", "#fbbf24", "#34d399"];
+  const colors = ["#4c8dff", "#8b7bff", "#9fe870", "#e9a94f", "#4cd488"];
   return (
     <div className="space-y-2">
       {rows.map((row, i) => (
         <div key={row.key} className="flex items-center gap-3">
           <span className="w-20 shrink-0 text-[11px] text-slate-400">{row.label}</span>
-          <div className="h-6 flex-1 overflow-hidden rounded-md bg-white/[0.04]">
+          <div className="h-6 flex-1 overflow-hidden rounded-md bg-[rgba(148,180,220,0.06)]">
             <div
               className="flex h-full items-center justify-end rounded-md px-2 text-[10px] font-bold text-black/80 transition-all duration-700"
               style={{

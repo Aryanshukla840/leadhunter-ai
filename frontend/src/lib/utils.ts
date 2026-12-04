@@ -67,12 +67,12 @@ export function titleCase(value: string): string {
 
 export function scoreTone(score: number | null | undefined) {
   if (score === null || score === undefined) {
-    return { text: "text-slate-400", bg: "bg-slate-500/10", ring: "ring-slate-500/25", hex: "#7c8aa5" };
+    return { text: "text-slate-400", bg: "bg-slate-500/10", ring: "ring-slate-500/25", hex: "#7a8ba1" };
   }
-  if (score >= 70) return { text: "text-lime-300", bg: "bg-lime-400/10", ring: "ring-lime-400/25", hex: "#b6f24a" };
-  if (score >= 50) return { text: "text-amber-300", bg: "bg-amber-400/10", ring: "ring-amber-400/25", hex: "#fbbf24" };
-  if (score >= 30) return { text: "text-cyan-300", bg: "bg-cyan-400/10", ring: "ring-cyan-400/25", hex: "#35e0f0" };
-  return { text: "text-slate-400", bg: "bg-slate-500/10", ring: "ring-slate-500/25", hex: "#7c8aa5" };
+  if (score >= 70) return { text: "text-lime-300", bg: "bg-lime-400/10", ring: "ring-lime-400/25", hex: "#9fe870" };
+  if (score >= 50) return { text: "text-amber-300", bg: "bg-amber-400/10", ring: "ring-amber-400/25", hex: "#e9a94f" };
+  if (score >= 30) return { text: "text-cyan-300", bg: "bg-cyan-400/10", ring: "ring-cyan-400/25", hex: "#38e1ff" };
+  return { text: "text-slate-400", bg: "bg-slate-500/10", ring: "ring-slate-500/25", hex: "#7a8ba1" };
 }
 
 export const WEBSITE_META: Record<
