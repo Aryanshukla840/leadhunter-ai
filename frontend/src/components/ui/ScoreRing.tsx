@@ -27,7 +27,7 @@ export function ScoreRing({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="rgba(255,255,255,0.08)"
+          stroke="rgba(148,180,220,0.10)"
           strokeWidth={stroke}
         />
         <circle
@@ -45,7 +45,7 @@ export function ScoreRing({
       </svg>
       {showLabel ? (
         <span
-          className={cn("absolute text-[10px] font-bold tabular-nums", tone.text)}
+          className={cn("absolute font-mono text-[10px] font-semibold tabular-nums", tone.text)}
           style={{ fontSize: Math.max(9, size / 4.2) }}
         >
           {score ?? "—"}

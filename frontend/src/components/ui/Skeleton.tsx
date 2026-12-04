@@ -6,7 +6,7 @@ export function Skeleton({ className }: { className?: string }) {
 
 export function TableSkeleton({ rows = 6, cols = 5 }: { rows?: number; cols?: number }) {
   return (
-    <div className="divide-y divide-white/5">
+    <div className="divide-y divide-[rgba(148,180,220,0.08)]">
       {Array.from({ length: rows }).map((_, r) => (
         <div key={r} className="flex items-center gap-4 px-4 py-3.5">
           {Array.from({ length: cols }).map((_, c) => (

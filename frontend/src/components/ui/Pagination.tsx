@@ -27,7 +27,7 @@ export function Pagination({
 
   return (
     <div className={cn("flex flex-wrap items-center justify-between gap-3 px-1", className)}>
-      <p className="text-[11px] text-slate-500">
+      <p className="font-mono text-[10.5px] tabular-nums tracking-[0.02em] text-slate-500">
         Showing <span className="text-slate-300">{from.toLocaleString()}</span>–
         <span className="text-slate-300">{to.toLocaleString()}</span> of{" "}
         <span className="text-slate-300">{total.toLocaleString()}</span>
@@ -74,10 +74,10 @@ function PageButton({ n, active, onClick }: { n: number; active: boolean; onClic
     <button
       onClick={() => onClick(n)}
       className={cn(
-        "h-8 min-w-8 rounded-lg border px-2 text-[11px] font-semibold tabular-nums transition",
+        "h-8 min-w-8 rounded-lg border px-2 font-mono text-[11px] font-medium tabular-nums transition",
         active
-          ? "border-[#7c66ff]/50 bg-[#7c66ff]/20 text-white"
-          : "border-white/10 bg-white/[0.02] text-slate-400 hover:bg-white/5 hover:text-white",
+          ? "border-azure/45 bg-azure/18 text-white ring-1 ring-inset ring-[rgba(76,141,255,0.20)]"
+          : "border-[rgba(148,180,220,0.12)] bg-white/[0.02] text-slate-400 hover:bg-white/[0.06] hover:text-white",
       )}
     >
       {n}

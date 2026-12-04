@@ -47,26 +47,30 @@ export function Modal({
   return (
     <div className="fixed inset-0 z-[120] flex items-end justify-center p-0 sm:items-center sm:p-6">
       <div
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/75 backdrop-blur-md"
         onClick={onClose}
         aria-hidden
       />
       <div
         className={cn(
-          "float-in relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-white/10 bg-[#0b101b] shadow-2xl sm:rounded-2xl",
+          "reveal relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-[rgba(160,200,255,0.18)] bg-[#0d141f] shadow-[0_40px_120px_-40px_rgba(0,0,0,0.98)] sm:rounded-2xl",
           widths[size],
         )}
         role="dialog"
         aria-modal="true"
       >
-        <div className="flex items-start justify-between gap-4 border-b border-white/8 px-5 py-4">
-          <div>
-            <h2 className="text-[15px] font-semibold text-white">{title}</h2>
-            {description ? <p className="mt-0.5 text-xs text-slate-400">{description}</p> : null}
+        <div className="flex items-start justify-between gap-4 border-b border-[rgba(148,180,220,0.10)] px-5 py-4">
+          <div className="min-w-0">
+            <h2 className="font-display text-[15px] font-semibold tracking-[-0.015em] text-white">
+              {title}
+            </h2>
+            {description ? (
+              <p className="mt-1 text-[11.5px] leading-relaxed text-slate-400">{description}</p>
+            ) : null}
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/5 hover:text-white"
+            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/[0.06] hover:text-white"
             aria-label="Close"
           >
             <X className="h-4 w-4" />
@@ -74,7 +78,7 @@ export function Modal({
         </div>
         <div className="scroll-thin flex-1 overflow-y-auto px-5 py-4">{children}</div>
         {footer ? (
-          <div className="flex items-center justify-end gap-2 border-t border-white/8 px-5 py-3.5">
+          <div className="flex items-center justify-end gap-2 border-t border-[rgba(148,180,220,0.10)] px-5 py-3.5">
             {footer}
           </div>
         ) : null}

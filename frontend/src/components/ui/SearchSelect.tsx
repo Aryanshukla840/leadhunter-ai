@@ -95,15 +95,15 @@ export function SearchSelect({
       </button>
 
       {open ? (
-        <div className="absolute z-50 mt-1.5 w-full overflow-hidden rounded-xl border border-white/12 bg-[#0d1320] shadow-2xl">
-          <div className="flex items-center gap-2 border-b border-white/8 px-2.5 py-2">
+        <div className="absolute z-50 mt-1.5 w-full overflow-hidden rounded-xl border border-[rgba(160,200,255,0.18)] bg-[#0d141f] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.95)]">
+          <div className="flex items-center gap-2 border-b border-[rgba(148,180,220,0.10)] px-2.5 py-2">
             <Search className="h-3.5 w-3.5 text-slate-500" />
             <input
               ref={inputRef}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={searchPlaceholder}
-              className="w-full bg-transparent text-xs text-white outline-none placeholder:text-slate-600"
+              className="w-full bg-transparent font-mono text-[11px] text-white outline-none placeholder:text-slate-600"
             />
           </div>
           <div className="scroll-thin max-h-64 overflow-y-auto py-1">
@@ -121,17 +121,21 @@ export function SearchSelect({
                       setOpen(false);
                     }}
                     className={cn(
-                      "flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs transition",
-                      active ? "bg-[#7c66ff]/15 text-white" : "text-slate-300 hover:bg-white/5",
+                      "relative flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs transition",
+                      active
+                        ? "bg-[rgba(76,141,255,0.10)] text-white before:absolute before:inset-y-1 before:left-0 before:w-[2px] before:rounded-r before:bg-[#38e1ff]"
+                        : "text-slate-300 hover:bg-[rgba(76,141,255,0.10)]",
                     )}
                   >
                     <span className="min-w-0">
                       <span className="block truncate">{option.label}</span>
                       {option.hint ? (
-                        <span className="block truncate text-[10px] text-slate-500">{option.hint}</span>
+                        <span className="block truncate font-mono text-[10px] text-slate-500">
+                          {option.hint}
+                        </span>
                       ) : null}
                     </span>
-                    {active ? <Check className="h-3.5 w-3.5 shrink-0 text-[#a99bff]" /> : null}
+                    {active ? <Check className="h-3.5 w-3.5 shrink-0 text-[#38e1ff]" /> : null}
                   </button>
                 );
               })

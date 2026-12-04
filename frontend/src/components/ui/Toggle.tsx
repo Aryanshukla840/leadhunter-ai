@@ -29,13 +29,15 @@ export function Toggle({
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={cn(
-          "relative mt-0.5 h-5 w-9 shrink-0 rounded-full border transition-colors",
-          checked ? "border-[#7c66ff]/60 bg-[#7c66ff]" : "border-white/15 bg-white/10",
+          "relative mt-0.5 h-5 w-9 shrink-0 rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(56,225,255,0.55)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#06090f]",
+          checked
+            ? "border-[rgba(76,141,255,0.65)] bg-[#4c8dff] shadow-[0_0_18px_-4px_rgba(76,141,255,0.75)]"
+            : "border-[rgba(160,200,255,0.14)] bg-[rgba(160,200,255,0.10)]",
         )}
       >
         <span
           className={cn(
-            "absolute top-0.5 h-3.5 w-3.5 rounded-full bg-white shadow transition-transform",
+            "absolute top-0.5 h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform",
             checked ? "translate-x-[18px]" : "translate-x-0.5",
           )}
         />
