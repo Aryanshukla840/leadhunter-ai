@@ -25,6 +25,7 @@ import { StatusBadge } from "@/components/ui/Badges";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Tabs } from "@/components/ui/Tabs";
+import { PageHeader } from "@/components/instrument/PageHeader";
 
 export default function SearchesPage() {
   const toast = useToast();
@@ -67,23 +68,21 @@ export default function SearchesPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <p className="label-kicker mb-1.5">History</p>
-          <h1 className="text-[26px] font-semibold tracking-[-0.035em] text-white">Discovery searches</h1>
-          <p className="mt-1 text-[12.5px] text-slate-400">
-            Every search runs in the background and stores its own location progress.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="secondary" size="sm" onClick={() => void reload()}>
-            <RefreshCw className="h-3.5 w-3.5" /> Refresh
-          </Button>
-          <Link href="/discover" className="btn btn-primary btn-sm">
-            <Radar className="h-3.5 w-3.5" /> New search
-          </Link>
-        </div>
-      </div>
+      <PageHeader
+        kicker="Archive"
+        title="Searches"
+        description="Every search runs in the background and stores its own location progress."
+        actions={
+          <>
+            <Button variant="secondary" size="sm" onClick={() => void reload()}>
+              <RefreshCw className="h-3.5 w-3.5" /> Refresh
+            </Button>
+            <Link href="/discover" className="btn btn-primary btn-sm">
+              <Radar className="h-3.5 w-3.5" /> New search
+            </Link>
+          </>
+        }
+      />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Tabs
@@ -96,8 +95,8 @@ export default function SearchesPage() {
             { key: "failed", label: "Failed", count: counts.failed },
           ]}
         />
-        <p className="text-[10.5px] text-slate-500">
-          Tip: search results stay linked to their search for filtering and export.
+        <p className="font-mono text-[9.5px] uppercase tracking-[0.05em] text-slate-500">
+          Tip: results stay linked to their search for filtering and export
         </p>
       </div>
 
@@ -135,11 +134,11 @@ export default function SearchesPage() {
                   ? `${search.total_locations} locations`
                   : search.city || search.country || "—";
             return (
-              <Card key={search.id} className="group overflow-hidden">
+              <Card key={search.id} className="group overflow-hidden transition hover:border-[rgba(148,180,220,0.20)]">
                 <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
                   <Link href={`/searches/${search.id}`} className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-[13.5px] font-semibold text-white">
+                      <h3 className="font-display text-[13.5px] font-semibold text-white">
                         {search.category ? categoryLabel(search.category) : search.keyword || "Discovery search"}
                       </h3>
                       <StatusBadge status={search.status} />
@@ -147,7 +146,7 @@ export default function SearchesPage() {
                         {search.provider === "overpass" ? "OSM" : "Google"}
                       </span>
                     </div>
-                    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] text-slate-500">
+                    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[9.5px] uppercase tracking-[0.04em] text-slate-500">
                       <span className="inline-flex items-center gap-1">
                         <MapPin className="h-3 w-3" /> {locationLabel}
                       </span>
@@ -155,33 +154,36 @@ export default function SearchesPage() {
                         <Clock className="h-3 w-3" /> {formatDateTime(search.created_at)}
                       </span>
                       {search.total_locations > 0 ? (
-                        <span>
+                        <span className="tabular-nums">
                           {search.completed_locations}/{search.total_locations} locations
                         </span>
                       ) : null}
                     </p>
-                    {running ? (
-                      <div className="mt-2.5 flex items-center gap-2">
-                        <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/8">
-                          <div
-                            className="h-full rounded-full bg-gradient-to-r from-[#7c66ff] to-[#35e0f0] transition-all duration-700"
-                            style={{ width: `${Math.max(search.progress, 4)}%` }}
-                          />
-                        </div>
-                        <span className="flex items-center gap-1 text-[9.5px] tabular-nums text-slate-400">
-                          <Loader2 className="h-2.5 w-2.5 animate-spin" /> {search.progress}%
-                        </span>
-                      </div>
-                    ) : search.status === "failed" && search.error ? (
+                    {search.status === "failed" && search.error ? (
                       <p className="mt-1.5 line-clamp-1 text-[10px] text-rose-300/80">{search.error}</p>
                     ) : null}
                   </Link>
 
-                  <div className="grid shrink-0 grid-cols-4 gap-2 text-center sm:w-[300px]">
-                    <Metric label="Found" value={search.total_found} />
-                    <Metric label="New" value={search.new_found} tone="text-lime-300" />
-                    <Metric label="No site" value={search.no_website_found} tone="text-amber-300" />
-                    <Metric label="Dupes" value={search.duplicate_found} />
+                  <div className="flex shrink-0 flex-col gap-2 sm:w-[300px]">
+                    <div className="grid grid-cols-4 gap-2 text-center">
+                      <Metric label="Found" value={search.total_found} />
+                      <Metric label="New" value={search.new_found} tone="text-lime-300" />
+                      <Metric label="No site" value={search.no_website_found} tone="text-amber-300" />
+                      <Metric label="Dupes" value={search.duplicate_found} />
+                    </div>
+                    {running ? (
+                      <div className="flex items-center gap-2">
+                        <div className="h-1 flex-1 overflow-hidden rounded-full bg-[rgba(148,180,220,0.10)]">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-[#4c8dff] to-[#38e1ff] transition-all duration-700"
+                            style={{ width: `${Math.max(search.progress, 4)}%` }}
+                          />
+                        </div>
+                        <span className="flex w-11 items-center justify-end gap-1 font-mono text-[9px] tabular-nums text-slate-400">
+                          <Loader2 className="h-2.5 w-2.5 animate-spin" /> {search.progress}%
+                        </span>
+                      </div>
+                    ) : null}
                   </div>
 
                   <div className="flex shrink-0 items-center gap-1">
@@ -231,9 +233,9 @@ export default function SearchesPage() {
 
 function Metric({ label, value, tone = "text-slate-200" }: { label: string; value: number; tone?: string }) {
   return (
-    <div className="rounded-lg border border-white/8 bg-white/[0.025] px-1.5 py-1.5">
-      <p className="text-[8.5px] font-semibold uppercase tracking-wide text-slate-600">{label}</p>
-      <p className={cn("text-[14px] font-bold tabular-nums", tone)}>{formatNumber(value)}</p>
+    <div className="rounded-lg border border-[rgba(148,180,220,0.08)] bg-[rgba(160,200,255,0.02)] px-1.5 py-1.5">
+      <p className="font-mono text-[8px] font-medium uppercase tracking-[0.08em] text-slate-600">{label}</p>
+      <p className={cn("font-display text-[14px] font-semibold tabular-nums", tone)}>{formatNumber(value)}</p>
     </div>
   );
 }
@@ -250,8 +252,8 @@ function InfoCard({
   return (
     <Card className="p-4">
       <div className="mb-2 flex items-center gap-2">
-        <Icon className="h-3.5 w-3.5 text-[#a99bff]" />
-        <h3 className="text-[11.5px] font-semibold text-white">{title}</h3>
+        <Icon className="h-3.5 w-3.5 text-cyan-signal" />
+        <h3 className="font-display text-[11.5px] font-semibold text-white">{title}</h3>
       </div>
       <p className="text-[10.5px] leading-relaxed text-slate-500">{text}</p>
     </Card>

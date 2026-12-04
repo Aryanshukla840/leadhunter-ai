@@ -179,7 +179,7 @@ export default function SearchDetailPage() {
     return (
       <Card className="p-8 text-center">
         <AlertTriangle className="mx-auto mb-3 h-6 w-6 text-rose-300" />
-        <h2 className="text-sm font-semibold text-white">Search not found</h2>
+        <h2 className="font-display text-sm font-semibold text-white">Search not found</h2>
         <p className="mt-1 text-xs text-slate-400">{error || "This search may have been deleted."}</p>
         <Link href="/searches" className="btn btn-secondary btn-sm mt-4">
           Back to searches
@@ -192,23 +192,23 @@ export default function SearchDetailPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="reveal flex flex-wrap items-start justify-between gap-3">
         <div>
           <Link
             href="/searches"
-            className="mb-2 inline-flex items-center gap-1 text-[11px] text-slate-500 hover:text-white"
+            className="mb-2 inline-flex items-center gap-1 font-mono text-[9.5px] uppercase tracking-[0.06em] text-slate-500 transition hover:text-white"
           >
             <ArrowLeft className="h-3 w-3" /> All searches
           </Link>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-[24px] font-semibold tracking-[-0.03em] text-white">
+            <h1 className="font-display text-[24px] font-semibold tracking-[-0.03em] text-white">
               {search.category ? categoryLabel(search.category) : search.keyword || "Discovery search"}
             </h1>
             <StatusBadge status={search.status} />
           </div>
           <p className="mt-1 text-[12px] text-slate-400">{summaryText}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="secondary" size="sm" onClick={() => void exportResults("csv")}>
             <Download className="h-3.5 w-3.5" /> CSV
           </Button>
@@ -224,20 +224,20 @@ export default function SearchDetailPage() {
       {/* Progress panel */}
       <Card className="overflow-hidden">
         <div className="grid gap-0 md:grid-cols-[1.4fr_1fr]">
-          <div className="border-b border-white/8 p-5 md:border-b-0 md:border-r">
+          <div className="border-b border-[rgba(148,180,220,0.08)] p-5 md:border-b-0 md:border-r">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 {running ? (
                   <span className="relative flex h-2 w-2">
-                    <span className="absolute inset-0 animate-ping rounded-full bg-[#8b7bff]/60" />
-                    <span className="relative h-2 w-2 rounded-full bg-[#8b7bff]" />
+                    <span className="absolute inset-0 animate-ping rounded-full bg-cyan-signal/60" />
+                    <span className="relative h-2 w-2 rounded-full bg-cyan-signal" />
                   </span>
                 ) : search.status === "completed" ? (
                   <CheckCircle2 className="h-3.5 w-3.5 text-lime-300" />
                 ) : (
                   <AlertTriangle className="h-3.5 w-3.5 text-rose-300" />
                 )}
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.10em] text-slate-300">
                   {running
                     ? search.status === "verifying"
                       ? "Verifying websites"
@@ -247,22 +247,22 @@ export default function SearchDetailPage() {
                       : "Search failed"}
                 </span>
               </div>
-              <span className="text-[11px] font-bold tabular-nums text-slate-300">
+              <span className="font-display text-[13px] font-semibold tabular-nums text-white">
                 {search.progress}%
               </span>
             </div>
-            <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-white/8">
+            <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-[rgba(148,180,220,0.10)]">
               <div
                 className={cn(
                   "h-full rounded-full transition-all duration-700",
                   search.status === "failed"
                     ? "bg-rose-400"
-                    : "bg-gradient-to-r from-[#7c66ff] via-[#8b7bff] to-[#35e0f0]",
+                    : "bg-gradient-to-r from-[#4c8dff] via-[#38e1ff] to-[#9fe870]",
                 )}
                 style={{ width: `${Math.max(search.progress, running ? 4 : 0)}%` }}
               />
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-slate-500">
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[9px] uppercase tracking-[0.04em] text-slate-500">
               <span>
                 {search.completed_locations}/{search.total_locations} locations
               </span>
@@ -287,13 +287,13 @@ export default function SearchDetailPage() {
 
       {/* Locations */}
       {search.locations.length > 0 ? (
-        <Card>
+        <Card className="overflow-hidden">
           <CardHeader
             kicker="Progress detail"
             title="Locations"
             subtitle={`${search.completed_locations} of ${search.total_locations} completed`}
           />
-          <div className="scroll-thin mt-3 max-h-[240px] overflow-y-auto">
+          <div className="scroll-thin mt-3 max-h-[240px] overflow-y-auto border-t border-[rgba(148,180,220,0.08)]">
             <table className="data-table">
               <thead>
                 <tr>
@@ -308,11 +308,20 @@ export default function SearchDetailPage() {
               <tbody>
                 {search.locations.map((loc) => (
                   <tr key={loc.id}>
-                    <td>
+                    <td
+                      className={cn(
+                        "border-l-2",
+                        loc.status === "completed"
+                          ? "border-l-lime-400/60"
+                          : loc.status === "failed"
+                            ? "border-l-rose-400/60"
+                            : "border-l-[rgba(56,225,255,0.45)]",
+                      )}
+                    >
                       <span className="flex items-center gap-1.5 font-medium text-slate-200">
                         <MapPin className="h-3 w-3 text-slate-500" /> {loc.name}
                       </span>
-                      <span className="text-[9.5px] text-slate-500">
+                      <span className="font-mono text-[9px] uppercase tracking-[0.05em] text-slate-500">
                         {[loc.state, loc.country_code].filter(Boolean).join(", ")}
                       </span>
                     </td>
@@ -335,12 +344,12 @@ export default function SearchDetailPage() {
 
       {/* Results */}
       <Card>
-        <div className="flex flex-col gap-3 border-b border-white/8 px-4 py-3.5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 border-b border-[rgba(148,180,220,0.08)] px-4 py-3.5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-2">
-            <h2 className="text-[14px] font-semibold text-white">Results</h2>
+            <h2 className="font-display text-[14px] font-semibold text-white">Results</h2>
             <span className="chip">{formatNumber(results?.total ?? 0)}</span>
             {selected.size > 0 ? (
-              <span className="chip !border-[#7c66ff]/30 !text-[#c3baff]">{selected.size} selected</span>
+              <span className="chip !border-[rgba(76,141,255,0.30)] !text-[#9cc4ff]">{selected.size} selected</span>
             ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -360,20 +369,20 @@ export default function SearchDetailPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-end gap-2 border-b border-white/8 px-4 py-3">
+        <div className="flex flex-wrap items-end gap-2 border-b border-[rgba(148,180,220,0.08)] bg-[rgba(160,200,255,0.015)] px-4 py-3">
           <div className="relative min-w-[180px] flex-1">
             <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-slate-500" />
             <input
               value={qInput}
               onChange={(e) => setQInput(e.target.value)}
               placeholder="Search results…"
-              className="field h-9 pl-7 text-[11px]"
+              className="field h-9 pl-7 font-mono text-[10.5px]"
             />
           </div>
           <select
             value={websiteStatus}
             onChange={(e) => setWebsiteStatus(e.target.value)}
-            className="field h-9 w-auto text-[11px]"
+            className="field h-9 w-auto font-mono text-[10.5px]"
           >
             <option value="">Any website status</option>
             <option value="NO_WEBSITE_LISTED">No website listed</option>
@@ -385,7 +394,7 @@ export default function SearchDetailPage() {
           <select
             value={saved}
             onChange={(e) => setSaved(e.target.value as "" | "true" | "false")}
-            className="field h-9 w-auto text-[11px]"
+            className="field h-9 w-auto font-mono text-[10.5px]"
           >
             <option value="">All leads</option>
             <option value="true">Saved only</option>
@@ -394,7 +403,7 @@ export default function SearchDetailPage() {
           <select
             value={minScore}
             onChange={(e) => setMinScore(e.target.value)}
-            className="field h-9 w-auto text-[11px]"
+            className="field h-9 w-auto font-mono text-[10.5px]"
           >
             <option value="">Any score</option>
             {[30, 50, 70, 80].map((n) => (
@@ -455,7 +464,7 @@ export default function SearchDetailPage() {
         )}
 
         {results && results.total > 0 ? (
-          <div className="border-t border-white/8 px-4 py-3">
+          <div className="border-t border-[rgba(148,180,220,0.08)] px-4 py-3">
             <Pagination
               page={results.page}
               pages={results.pages}
@@ -467,7 +476,7 @@ export default function SearchDetailPage() {
         ) : null}
       </Card>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[10px] text-slate-600">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 font-mono text-[9px] uppercase tracking-[0.04em] text-slate-600">
         <span>
           {search.provider === "overpass"
             ? "Business data © OpenStreetMap contributors (ODbL 1.0)."
@@ -483,9 +492,9 @@ export default function SearchDetailPage() {
 
 function MiniStat({ label, value, tone }: { label: string; value: number; tone: string }) {
   return (
-    <div className="rounded-lg border border-white/8 bg-white/[0.025] px-3 py-2.5">
-      <p className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
-      <p className={cn("mt-0.5 text-xl font-bold tabular-nums tracking-tight", tone)}>
+    <div className="rounded-lg border border-[rgba(148,180,220,0.08)] bg-[rgba(160,200,255,0.02)] px-3 py-2.5">
+      <p className="font-mono text-[8.5px] font-medium uppercase tracking-[0.08em] text-slate-500">{label}</p>
+      <p className={cn("mt-0.5 font-display text-xl font-semibold tabular-nums tracking-tight", tone)}>
         {formatNumber(value)}
       </p>
     </div>
