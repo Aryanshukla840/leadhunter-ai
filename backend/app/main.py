@@ -11,9 +11,10 @@ from fastapi.responses import JSONResponse
 from .config import settings
 from .database import init_db
 from .deps import client_ip
-from .routers import ai, auth, dashboard, exports, followups, geo, leads, meta, search, settings as settings_router
+from .routers import ai, agent_reach, auth, dashboard, exports, followups, geo, leads, meta, search, settings as settings_router
 from .security import limiter
 from .services.discovery import recover_interrupted_searches
+from .services.agent_reach.discovery import recover_interrupted_jobs
 
 logging.basicConfig(
     level=logging.INFO,
@@ -26,6 +27,7 @@ log = logging.getLogger("leadhunter")
 async def lifespan(app: FastAPI):
     init_db()
     recover_interrupted_searches()
+    recover_interrupted_jobs()
     log.info(
         "LeadHunter AI started | db=%s | openai=%s | google_places=%s",
         "sqlite" if settings.is_sqlite else "postgres",
@@ -51,7 +53,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
-    expose_headers=["Content-Disposition"],
+    expose_headers=["Content-Disposition", "X-Total-Count"],
 )
 
 
@@ -98,6 +100,7 @@ for router in [
     exports.router,
     ai.router,
     settings_router.router,
+    agent_reach.router,
 ]:
     app.include_router(router, prefix=settings.api_prefix)
 

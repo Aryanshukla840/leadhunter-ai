@@ -500,6 +500,63 @@ async def generate_demo(db: Session, user: User, lead: Lead) -> dict[str, Any]:
     return result
 
 
+# ── Module E: Agent-Reach evidence extraction ───────────────────────────────
+EXTRACT_SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "properties": {
+        "phone": {"type": "string"},
+        "email": {"type": "string"},
+        "website": {"type": "string"},
+        "notes": {"type": "string"},
+    },
+    "required": ["phone", "email", "website", "notes"],
+}
+
+
+async def extract_facts(
+    db: Session,
+    user: User,
+    context: dict[str, Any],
+    page_text: str,
+) -> dict[str, Any]:
+    """Extract public contact/website evidence from actual Agent-Reach page text.
+
+    The model may only use what is present in ``page_text``; it must not invent
+    phone numbers, emails, or websites. Falls back deterministically when OpenAI
+    is unconfigured or fails.
+    """
+    context_text = json.dumps(context, ensure_ascii=False, default=str)
+    system = (
+        "You extract verifiable public business contact details from page text. "
+        "Only report values that clearly appear in the page text. Never invent or guess "
+        "phone numbers, emails, or websites. If something is not found, return null strings. "
+        "Return the phone, email, website, and a short note about what was found."
+    )
+    prompt = (
+        "Research context (JSON):\n" + context_text + "\n\n"
+        "Page text to analyze:\n" + (page_text or "") + "\n\n"
+        "Return phone / email / website / notes using only the page text above."
+    )
+    fallback = {
+        "phone": None,
+        "email": None,
+        "website": None,
+        "notes": "Page text could not be parsed without AI. Evidence stays unverified.",
+    }
+    return await _structured(
+        db,
+        user,
+        "agent_reach_extract",
+        system,
+        prompt,
+        EXTRACT_SCHEMA,
+        {"context": context, "page_text": page_text},
+        fallback,
+        temperature=0.2,
+    )
+
+
 # ── Module E: sales assistant ───────────────────────────────────────────────
 def _lead_brief(lead: Lead) -> dict[str, Any]:
     b = lead.business
@@ -647,4 +704,53 @@ async def assistant(db: Session, user: User, messages: list[dict[str, str]], lan
             "data": context,
             "used_ai": False,
             "warning": "OpenAI request failed; this answer comes from deterministic CRM queries.",
+        }
+
+
+async def agent_reach_assistant(
+    db: Session,
+    user: User,
+    messages: list[dict[str, str]],
+    workspace_context: dict[str, Any],
+    fallback_answer: str,
+    language: str = "en",
+) -> dict[str, Any]:
+    """Synthesize a response grounded strictly in the user's Agent-Reach workspace data."""
+    if not settings.openai_configured:
+        return {
+            "answer": fallback_answer,
+            "used_ai": False,
+            "warning": "OpenAI is not configured; returning deterministic Agent-Reach workspace answer.",
+        }
+    _check_quota(db, user.id)
+    model = _model(user)
+    system = (
+        "You are LeadHunter AI's Agent-Reach research assistant. Answer ONLY from the provided "
+        "Agent-Reach workspace context, which belongs to the signed-in user. Never invent businesses, "
+        "URLs, contacts, or metrics. Be concise, cite business names/scores/website statuses from the "
+        f"context when present, and answer in language: {language}."
+    )
+    prompt = (
+        "Agent-Reach workspace context (JSON):\n"
+        + json.dumps(workspace_context, ensure_ascii=False, default=str)
+        + "\n\nConversation:\n"
+        + "\n".join(f"{m['role']}: {m['content']}" for m in messages[-12:])
+    )
+    try:
+        client = _client(model)
+        response = await client.chat.completions.create(
+            model=model,
+            messages=[{"role": "system", "content": system}, {"role": "user", "content": prompt}],
+            temperature=0.3,
+        )
+        answer = (response.choices[0].message.content or "").strip() or fallback_answer
+        _log_usage(db, user.id, "agent_reach_assistant", model, response.usage)
+        return {"answer": answer, "used_ai": True, "warning": None}
+    except (OpenAIError, ValueError) as exc:
+        log.warning("Agent-Reach assistant failed: %s", exc)
+        _log_usage(db, user.id, "agent_reach_assistant", model, success=False, error=str(exc))
+        return {
+            "answer": fallback_answer,
+            "used_ai": False,
+            "warning": "OpenAI request failed; returning deterministic Agent-Reach workspace answer.",
         }

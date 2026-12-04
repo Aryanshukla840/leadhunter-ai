@@ -139,8 +139,8 @@ export function mountSignalRoom({ canvas, root, quality, onReady, onError, onSel
   const state = { paused: false, destroyed: false, globe: null };
 
   function readScroll() {
+    // Only update scroll.max; keep scroll.target/value set by setProgress intact
     scroll.max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-    scroll.target = Math.min(1, Math.max(0, scrollY / scroll.max));
   }
 
   function setProgress(p) {

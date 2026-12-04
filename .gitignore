@@ -11,6 +11,11 @@ backend/.env
 .env
 .env.local
 
+# Local runtime databases and deployment artifacts
+data/*.db
+data/*.sqlite*
+render-build/
+
 # Node
 node_modules/
 .next/

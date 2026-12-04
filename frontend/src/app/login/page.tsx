@@ -134,7 +134,7 @@ function AuthLayout({
   footer: React.ReactNode;
 }) {
   return (
-    <div className="relative flex min-h-dvh">
+    <div className="relative flex min-h-dvh overflow-hidden">
       <div className="grid-bg pointer-events-none absolute inset-0 opacity-30" />
       <div className="aurora -top-32 left-[10%] h-80 w-96 bg-[#4c8dff]/20" />
       <div className="aurora bottom-0 right-[18%] h-72 w-72 bg-[#38e1ff]/10" />

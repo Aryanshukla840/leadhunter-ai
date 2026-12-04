@@ -21,6 +21,7 @@ dependencies = [
     "pandas>=2.2.0",
     "openpyxl>=3.1.5",
     "beautifulsoup4>=4.12.0",
+    "agent-reach @ git+https://github.com/Panniantong/Agent-Reach.git",
 ]
 
 [project.optional-dependencies]

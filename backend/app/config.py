@@ -57,6 +57,16 @@ class Settings(BaseSettings):
     website_verify_max_bytes: int = 250_000
     general_rate_limit_per_minute: int = 240
 
+    # ── Agent Reach research engine integration ─────────────────────────────
+    agent_reach_enabled: bool = True
+    agent_reach_channels: str = "web"
+    agent_reach_timeout_seconds: float = 45.0
+    agent_reach_max_results_per_query: int = 5
+    agent_reach_max_concurrency: int = 2
+    agent_reach_max_research_reads: int = 3
+    agent_reach_job_timeout_seconds: float = 1800.0
+    agent_reach_queries_per_job: int = 3
+
     @property
     def frontend_origins_list(self) -> list[str]:
         return [o.strip().rstrip("/") for o in self.frontend_origins.split(",") if o.strip()]

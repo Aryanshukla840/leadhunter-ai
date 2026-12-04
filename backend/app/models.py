@@ -302,3 +302,137 @@ class UserSettings(Base, TimestampMixin):
     verify_by_default: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     user: Mapped["User"] = relationship(back_populates="settings")
+
+
+# ── Agent Reach research workspace (separate from the main CRM tables) ──────
+class AgentReachJob(Base, TimestampMixin):
+    """One Agent-Reach powered discovery job owned by a user."""
+
+    __tablename__ = "agent_reach_jobs"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    engine: Mapped[str] = mapped_column(String(32), default="agent_reach", nullable=False)
+    status: Mapped[str] = mapped_column(String(24), default="queued", nullable=False)
+    country_code: Mapped[str | None] = mapped_column(String(2), nullable=True)
+    country: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    state: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    city: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    category: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    keyword: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    scope: Mapped[str] = mapped_column(String(40), default="local", nullable=False)
+    num_queries: Mapped[int] = mapped_column(Integer, default=3, nullable=False)
+    queries_executed: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    queries_failed: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    leads_found: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    leads_new: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    progress: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class AgentReachLead(Base, TimestampMixin):
+    """An evidence-backed business lead produced by the Agent-Reach engine.
+
+    Kept in its own table on purpose: Agent-Reach records never auto-merge with
+    main CRM (Overture/Foursquare) discovery results.
+    """
+
+    __tablename__ = "agent_reach_leads"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    job_id: Mapped[str] = mapped_column(ForeignKey("agent_reach_jobs.id", ondelete="CASCADE"), nullable=False, index=True)
+    business_key: Mapped[str | None] = mapped_column(String(320), nullable=True, index=True)
+    business_name: Mapped[str] = mapped_column(String(300), nullable=False)
+    category: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    category_key: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    country_code: Mapped[str | None] = mapped_column(String(2), nullable=True)
+    country: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    state: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    city: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    address: Mapped[str | None] = mapped_column(String(600), nullable=True)
+    phone: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    phone_e164: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    email: Mapped[str | None] = mapped_column(String(320), nullable=True)
+    official_website: Mapped[str | None] = mapped_column(String(800), nullable=True)
+    public_business_profile: Mapped[str | None] = mapped_column(String(800), nullable=True)
+    website_status: Mapped[str] = mapped_column(String(32), default="UNKNOWN", nullable=False)
+    website_confidence: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    website_note: Mapped[str | None] = mapped_column(String(600), nullable=True)
+    discovery_source: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    source_url: Mapped[str | None] = mapped_column(String(800), nullable=True)
+    source_evidence: Mapped[str | None] = mapped_column(Text, nullable=True)
+    confidence_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    lead_score: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    discovery_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    verification_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    crm_transfer_status: Mapped[str] = mapped_column(String(32), default="pending", nullable=False)
+    transfer_recorded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    transfer_error: Mapped[str | None] = mapped_column(String(600), nullable=True)
+    crm_lead_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    crm_business_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    provider_metadata: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    @property
+    def dedupe_key(self) -> str | None:
+        return self.business_key
+
+
+class AgentReachSource(Base):
+    """A research source/evidence record attached to an Agent-Reach lead or job."""
+
+    __tablename__ = "agent_reach_sources"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    lead_id: Mapped[str | None] = mapped_column(
+        ForeignKey("agent_reach_leads.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    job_id: Mapped[str | None] = mapped_column(
+        ForeignKey("agent_reach_jobs.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    source_url: Mapped[str] = mapped_column(String(800), nullable=False)
+    source_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    title: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    snippet: Mapped[str | None] = mapped_column(Text, nullable=True)
+    evidence_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    fetched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class AgentReachResearchHistory(Base):
+    """An auditable record of an Agent-Reach research action for a lead/job."""
+
+    __tablename__ = "agent_reach_research_history"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    lead_id: Mapped[str | None] = mapped_column(
+        ForeignKey("agent_reach_leads.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    job_id: Mapped[str | None] = mapped_column(
+        ForeignKey("agent_reach_jobs.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    action: Mapped[str] = mapped_column(String(64), nullable=False)
+    query: Mapped[str | None] = mapped_column(String(600), nullable=True)
+    channel: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    backend: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    status: Mapped[str] = mapped_column(String(24), nullable=False)
+    result_summary: Mapped[str | None] = mapped_column(Text, nullable=True)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class AgentReachJobLog(Base):
+    """Structured logs for an Agent-Reach discovery job."""
+
+    __tablename__ = "agent_reach_job_logs"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    job_id: Mapped[str] = mapped_column(ForeignKey("agent_reach_jobs.id", ondelete="CASCADE"), nullable=False, index=True)
+    level: Mapped[str] = mapped_column(String(16), default="info", nullable=False)
+    message: Mapped[str] = mapped_column(Text, nullable=False)
+    metadata_json: Mapped[str | None] = mapped_column("metadata", Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+

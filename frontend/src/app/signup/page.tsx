@@ -57,7 +57,7 @@ export default function SignupPage() {
   const strength = password.length === 0 ? 0 : password.length < 8 ? 1 : password.length < 12 ? 2 : 3;
 
   return (
-    <div className="relative flex min-h-dvh">
+    <div className="relative flex min-h-dvh overflow-hidden">
       <div className="grid-bg pointer-events-none absolute inset-0 opacity-30" />
       <div className="aurora -top-32 right-[6%] h-80 w-96 bg-[#4c8dff]/20" />
       <div className="aurora bottom-0 left-[12%] h-72 w-72 bg-[#38e1ff]/10" />
