@@ -44,7 +44,7 @@ export default function LoginPage() {
       footer={
         <>
           New here?{" "}
-          <Link href="/signup" className="font-semibold text-[#b9aeff] hover:text-white">
+          <Link href="/signup" className="font-semibold text-cyan-signal hover:text-white">
             Create an account
           </Link>
         </>
@@ -107,8 +107,8 @@ export default function LoginPage() {
         </button>
       </form>
 
-      <div className="mt-6 rounded-xl border border-white/8 bg-white/[0.025] p-3.5">
-        <p className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-300">
+      <div className="mt-6 rounded-xl border border-[rgba(148,180,220,0.10)] bg-[rgba(160,200,255,0.02)] p-3.5">
+        <p className="flex items-center gap-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.08em] text-slate-300">
           <ShieldCheck className="h-3.5 w-3.5 text-lime-300" /> Session security
         </p>
         <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
@@ -136,24 +136,25 @@ function AuthLayout({
   return (
     <div className="relative flex min-h-dvh">
       <div className="grid-bg pointer-events-none absolute inset-0 opacity-30" />
-      <div className="aurora -top-32 left-[10%] h-80 w-96 bg-[#7058ff]/30" />
+      <div className="aurora -top-32 left-[10%] h-80 w-96 bg-[#4c8dff]/20" />
+      <div className="aurora bottom-0 right-[18%] h-72 w-72 bg-[#38e1ff]/10" />
 
       {/* Brand panel */}
-      <div className="relative hidden w-[46%] flex-col justify-between border-r border-white/8 bg-[#070a12]/60 p-10 lg:flex">
+      <div className="relative hidden w-[46%] flex-col justify-between border-r border-[rgba(148,180,220,0.08)] bg-[rgba(6,9,15,0.72)] p-10 lg:flex">
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-gradient-to-br from-[#8a76ff] to-[#5a41f0] shadow-lg shadow-[#7058ff]/25">
-            <Radar className="h-[18px] w-[18px] text-white" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[rgba(56,225,255,0.22)] bg-gradient-to-br from-[#4c8dff] to-[#38e1ff] shadow-lg shadow-[#38e1ff]/20">
+            <Radar className="h-[18px] w-[18px] text-[#04060a]" />
           </div>
-          <span className="text-[15px] font-semibold tracking-tight text-white">
-            LeadHunter <span className="text-[#a99bff]">AI</span>
+          <span className="font-display text-[15px] font-semibold tracking-tight text-white">
+            LeadHunter <span className="text-cyan-signal">AI</span>
           </span>
         </Link>
 
         <div className="max-w-md">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.035] px-3 py-1 text-[11px] text-slate-300">
-            <Sparkles className="h-3 w-3 text-[#b9aeff]" /> From public data to real conversations
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[rgba(56,225,255,0.16)] bg-[rgba(56,225,255,0.04)] px-3 py-1 font-mono text-[9px] uppercase tracking-[0.06em] text-slate-300">
+            <Sparkles className="h-3 w-3 text-cyan-signal" /> From public data to real conversations
           </div>
-          <h2 className="text-[34px] font-semibold leading-[1.08] tracking-[-0.035em] text-white">
+          <h2 className="font-display text-[34px] font-semibold leading-[1.06] tracking-[-0.04em] text-white">
             Your next client is already on the map.
           </h2>
           <p className="mt-4 text-[13px] leading-relaxed text-slate-400">
@@ -167,7 +168,7 @@ function AuthLayout({
               { icon: Radar, text: "Global OpenStreetMap discovery, free to start" },
             ].map((row) => (
               <div key={row.text} className="flex items-center gap-3 text-[12.5px] text-slate-300">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-[#a99bff]">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-[rgba(56,225,255,0.14)] bg-[rgba(56,225,255,0.04)] text-cyan-signal">
                   <row.icon className="h-3.5 w-3.5" />
                 </div>
                 {row.text}
@@ -176,23 +177,32 @@ function AuthLayout({
           </div>
         </div>
 
-        <p className="text-[10.5px] text-slate-600">
-          Business data © OpenStreetMap contributors. Optional Google Places and OpenAI usage is
-          billed by those providers.
-        </p>
+        <div>
+          <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[8.5px] uppercase tracking-[0.08em] text-slate-600">
+            <span>OSM discovery</span>
+            <span className="text-slate-700">/</span>
+            <span>SSRF-safe checks</span>
+            <span className="text-slate-700">/</span>
+            <span>httpOnly session</span>
+          </div>
+          <p className="text-[10.5px] leading-relaxed text-slate-600">
+            Business data © OpenStreetMap contributors. Optional Google Places and OpenAI usage is
+            billed by those providers.
+          </p>
+        </div>
       </div>
 
       {/* Form panel */}
       <div className="relative flex flex-1 items-center justify-center px-5 py-10 sm:px-10">
         <div className="w-full max-w-[380px]">
           <Link href="/" className="mb-8 inline-flex items-center gap-2.5 lg:hidden">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-gradient-to-br from-[#8a76ff] to-[#5a41f0]">
-              <Radar className="h-4 w-4 text-white" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(56,225,255,0.22)] bg-gradient-to-br from-[#4c8dff] to-[#38e1ff]">
+              <Radar className="h-4 w-4 text-[#04060a]" />
             </div>
-            <span className="text-sm font-semibold text-white">LeadHunter AI</span>
+            <span className="font-display text-sm font-semibold text-white">LeadHunter AI</span>
           </Link>
           <p className="label-kicker mb-2">{eyebrow}</p>
-          <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-white">{title}</h1>
+          <h1 className="font-display text-[26px] font-semibold tracking-[-0.035em] text-white">{title}</h1>
           <p className="mt-1.5 text-[12.5px] text-slate-400">{subtitle}</p>
           <div className="mt-7">{children}</div>
           <p className="mt-6 text-center text-[12px] text-slate-500">{footer}</p>

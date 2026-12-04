@@ -59,30 +59,31 @@ export default function SignupPage() {
   return (
     <div className="relative flex min-h-dvh">
       <div className="grid-bg pointer-events-none absolute inset-0 opacity-30" />
-      <div className="aurora -top-32 right-[6%] h-80 w-96 bg-[#7058ff]/30" />
+      <div className="aurora -top-32 right-[6%] h-80 w-96 bg-[#4c8dff]/20" />
+      <div className="aurora bottom-0 left-[12%] h-72 w-72 bg-[#38e1ff]/10" />
 
-      <div className="relative hidden w-[46%] flex-col justify-between border-r border-white/8 bg-[#070a12]/60 p-10 lg:flex">
+      <div className="relative hidden w-[46%] flex-col justify-between border-r border-[rgba(148,180,220,0.08)] bg-[rgba(6,9,15,0.72)] p-10 lg:flex">
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-gradient-to-br from-[#8a76ff] to-[#5a41f0] shadow-lg shadow-[#7058ff]/25">
-            <Radar className="h-[18px] w-[18px] text-white" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[rgba(56,225,255,0.22)] bg-gradient-to-br from-[#4c8dff] to-[#38e1ff] shadow-lg shadow-[#38e1ff]/20">
+            <Radar className="h-[18px] w-[18px] text-[#04060a]" />
           </div>
-          <span className="text-[15px] font-semibold tracking-tight text-white">
-            LeadHunter <span className="text-[#a99bff]">AI</span>
+          <span className="font-display text-[15px] font-semibold tracking-tight text-white">
+            LeadHunter <span className="text-cyan-signal">AI</span>
           </span>
         </Link>
 
         <div className="max-w-md">
-          <h2 className="text-[34px] font-semibold leading-[1.08] tracking-[-0.035em] text-white">
+          <h2 className="font-display text-[34px] font-semibold leading-[1.06] tracking-[-0.04em] text-white">
             Set up your acquisition workspace.
           </h2>
           <p className="mt-4 text-[13px] leading-relaxed text-slate-400">
             One account gives you the full discovery-to-outreach loop. Start free with
             OpenStreetMap, then add your own Google Places or OpenAI key whenever you need it.
           </p>
-          <div className="mt-7 space-y-2.5">
+          <div className="mt-7 space-y-2 border-t border-[rgba(148,180,220,0.08)] pt-6">
             {PERKS.map((perk) => (
               <div key={perk} className="flex items-center gap-2.5 text-[12.5px] text-slate-300">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-lime-400/10 text-lime-300">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-lime-400/10 text-lime-300 ring-1 ring-inset ring-lime-400/20">
                   <Check className="h-3 w-3" />
                 </span>
                 {perk}
@@ -91,22 +92,31 @@ export default function SignupPage() {
           </div>
         </div>
 
-        <p className="text-[10.5px] leading-relaxed text-slate-600">
-          By creating an account you agree to use public business data responsibly and to comply
-          with the terms of any optional provider you enable.
-        </p>
+        <div>
+          <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[8.5px] uppercase tracking-[0.08em] text-slate-600">
+            <span>Free to start</span>
+            <span className="text-slate-700">/</span>
+            <span>No card required</span>
+            <span className="text-slate-700">/</span>
+            <span>Your data stays yours</span>
+          </div>
+          <p className="text-[10.5px] leading-relaxed text-slate-600">
+            By creating an account you agree to use public business data responsibly and to comply
+            with the terms of any optional provider you enable.
+          </p>
+        </div>
       </div>
 
       <div className="relative flex flex-1 items-center justify-center px-5 py-10 sm:px-10">
         <div className="w-full max-w-[390px]">
           <Link href="/" className="mb-8 inline-flex items-center gap-2.5 lg:hidden">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-gradient-to-br from-[#8a76ff] to-[#5a41f0]">
-              <Radar className="h-4 w-4 text-white" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(56,225,255,0.22)] bg-gradient-to-br from-[#4c8dff] to-[#38e1ff]">
+              <Radar className="h-4 w-4 text-[#04060a]" />
             </div>
-            <span className="text-sm font-semibold text-white">LeadHunter AI</span>
+            <span className="font-display text-sm font-semibold text-white">LeadHunter AI</span>
           </Link>
           <p className="label-kicker mb-2">Get started</p>
-          <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-white">Create your account</h1>
+          <h1 className="font-display text-[26px] font-semibold tracking-[-0.035em] text-white">Create your account</h1>
           <p className="mt-1.5 text-[12.5px] text-slate-400">Free to start. No credit card required.</p>
 
           <form onSubmit={submit} className="mt-7 space-y-4">
@@ -174,7 +184,7 @@ export default function SignupPage() {
                           : i === 2
                             ? "bg-amber-400"
                             : "bg-lime-400"
-                        : "bg-white/8"
+                        : "bg-[rgba(148,180,220,0.12)]"
                     }`}
                   />
                 ))}
@@ -208,11 +218,14 @@ export default function SignupPage() {
               {busy ? "Creating workspace…" : "Create account"}
               {!busy ? <ArrowRight className="h-4 w-4" /> : null}
             </button>
+            <p className="text-center font-mono text-[8.5px] uppercase tracking-[0.06em] text-slate-600">
+              Password strength is checked locally · 8 character minimum
+            </p>
           </form>
 
           <p className="mt-6 text-center text-[12px] text-slate-500">
             Already have an account?{" "}
-            <Link href="/login" className="font-semibold text-[#b9aeff] hover:text-white">
+            <Link href="/login" className="font-semibold text-cyan-signal hover:text-white">
               Sign in
             </Link>
           </p>
